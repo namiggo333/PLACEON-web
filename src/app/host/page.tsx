@@ -280,6 +280,20 @@ export default function HostPage() {
     [mySpaces, linkSpaceId]
   );
 
+  /** 공개 중인 공간 중 입금 계좌나 사진이 빠진 곳 — 대시보드 '공간 점검' 카드용 */
+  const setupIssues = useMemo(
+    () =>
+      mySpaces
+        .filter((space) => space.approvalStatus === "approved")
+        .map((space) => ({
+          space,
+          noAccount: !(spaceAccounts[space.id]?.accountNumber ?? "").trim(),
+          noPhoto: (space.imageUrls?.length ?? 0) === 0,
+        }))
+        .filter((item) => item.noAccount || item.noPhoto),
+    [mySpaces, spaceAccounts]
+  );
+
   async function copy(text: string, message = "복사했어요!") {
     if (!text) return;
     try {
@@ -544,6 +558,31 @@ export default function HostPage() {
             사장님으로 로그인
           </Link>
         </div>
+
+        {/* 로그인 전 화면이 텅 비어 보이지 않게 — 사장님 센터에서 바로 하는 일 3가지 */}
+        <div className="mx-auto mt-8 max-w-md rounded-xl2 border border-ink-line bg-white p-4 text-left shadow-card">
+          <p className="text-[13px] font-extrabold text-ink">로그인하면 바로 할 수 있어요</p>
+          <ul className="mt-2.5 space-y-2.5">
+            {[
+              { icon: "🏠", title: "공간 등록 (약 3분)", desc: "사진·요금·입금 계좌만 넣으면 바로 공개" },
+              { icon: "💰", title: "입금 확인 · 예약 확정", desc: "오늘 처리할 일만 모아 한 번에 확인" },
+              { icon: "🔗", title: "전용 결제 링크 · QR 공유", desc: "인스타·카톡 손님을 수수료 없이 받기" },
+            ].map((item) => (
+              <li key={item.title} className="flex items-start gap-2.5">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-light text-base" aria-hidden>
+                  {item.icon}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-bold text-ink">{item.title}</p>
+                  <p className="text-[12px] leading-relaxed text-ink-mute">{item.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 rounded-lg bg-brand-light/70 px-2.5 py-2 text-[12px] font-semibold text-brand-deep">
+            지금은 수수료 0% — 플랫폼 예약도, 결제 링크 예약도 무료예요.
+          </p>
+        </div>
       </div>
     );
   }
@@ -576,28 +615,6 @@ export default function HostPage() {
         </div>
       </div>
 
-      <Link
-        href="/item#apply"
-        className="group mt-4 flex items-center gap-3.5 rounded-xl2 border border-brand/20 bg-[linear-gradient(120deg,#FFF0F6_0%,#FFFFFF_70%)] px-4 py-3.5 transition hover:border-brand/40 hover:shadow-card"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-card" aria-hidden>
-          🛍️
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-1.5">
-            <b className="text-[13.5px] font-extrabold text-ink">이곳저곳 Item이 곧 오픈해요</b>
-            <span className="badge bg-brand-dark text-white">오픈예정</span>
-          </span>
-          <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-soft">
-            공간에 필요한 리퍼·비품 특가 몰. 필요한 품목을 미리 신청하면 많이 찾은 것부터 준비해 드려요.
-          </span>
-        </span>
-        <span className="hidden shrink-0 items-center gap-1 text-[12px] font-bold text-brand-dark sm:inline-flex">
-          품목 신청
-          <ChevronRightIcon size={14} />
-        </span>
-      </Link>
-
       <div className="no-scrollbar mt-5 hidden gap-1 overflow-x-auto rounded-xl bg-ink-line/40 p-1 sm:flex">
         {TABS.map((item) => {
           const Icon = item.icon;
@@ -626,6 +643,67 @@ export default function HostPage() {
 
       {tab === "dashboard" && (
         <div className="mt-5 space-y-5">
+          {/* 공간 점검 — 계좌·사진이 빠져 있으면 예약이 끝까지 가지 않는다. 문제가 있을 때만 보인다. */}
+          {setupIssues.length > 0 && (
+            <section className="rounded-xl2 border border-amber-200 bg-amber-50/70 p-4">
+              <div className="flex items-start gap-2.5">
+                <span
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-base shadow-sm"
+                  aria-hidden
+                >
+                  ⚙️
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-[14px] font-extrabold leading-snug text-ink">
+                    공간 점검 · 준비할 것이 {setupIssues.length}개 남았어요
+                  </h2>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-ink-soft">
+                    입금 계좌가 없으면 손님화면에 계좌 안내가 나가지 않아 예약이 확정되지 않아요.
+                  </p>
+                </div>
+              </div>
+              <ul className="mt-3 space-y-2">
+                {setupIssues.slice(0, 3).map(({ space, noAccount, noPhoto }) => (
+                  <li
+                    key={space.id}
+                    className="flex items-center gap-2 rounded-xl bg-white p-2.5 ring-1 ring-amber-100"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-bold text-ink">{space.name}</p>
+                      <p className="mt-1 flex flex-wrap gap-1">
+                        {noAccount && (
+                          <span className="badge bg-amber-100 text-amber-800">입금 계좌 미등록</span>
+                        )}
+                        {noPhoto && <span className="badge bg-ink-line/70 text-ink-soft">사진 없음</span>}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(space)}
+                      className={cn(
+                        "shrink-0 rounded-xl px-3 py-2 text-[13px] font-bold",
+                        noAccount
+                          ? "bg-brand-dark text-white"
+                          : "border border-amber-300 bg-white text-amber-800"
+                      )}
+                    >
+                      {noAccount ? "계좌 등록" : "사진 추가"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {setupIssues.length > 3 && (
+                <button
+                  type="button"
+                  onClick={() => setTab("spaces")}
+                  className="mt-2 text-[12px] font-semibold text-amber-800 underline"
+                >
+                  나머지 {setupIssues.length - 3}개는 내 공간에서 확인
+                </button>
+              )}
+            </section>
+          )}
+
           {/* 오늘 처리할 일 — 입금 확인은 시트까지 2탭 */}
           <section className="card overflow-hidden">
             <div className="flex items-center justify-between gap-2 px-4 pt-4">
@@ -804,6 +882,28 @@ export default function HostPage() {
               </button>
             </section>
           </div>
+
+          <Link
+            href="/item#apply"
+            className="group flex items-center gap-3.5 rounded-xl2 border border-brand/20 bg-[linear-gradient(120deg,#FFF0F6_0%,#FFFFFF_70%)] px-4 py-3.5 transition hover:border-brand/40 hover:shadow-card"
+          >
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-card" aria-hidden>
+              🛍️
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <b className="text-[13.5px] font-extrabold text-ink">이곳저곳 Item이 곧 오픈해요</b>
+                <span className="badge bg-brand-dark text-white">오픈예정</span>
+              </span>
+              <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-soft">
+                공간에 필요한 리퍼·비품 특가 몰. 필요한 품목을 미리 신청하면 많이 찾은 것부터 준비해 드려요.
+              </span>
+            </span>
+            <span className="hidden shrink-0 items-center gap-1 text-[12px] font-bold text-brand-dark sm:inline-flex">
+              품목 신청
+              <ChevronRightIcon size={14} />
+            </span>
+          </Link>
 
           <section className="relative overflow-hidden rounded-xl2 bg-gradient-to-br from-[#1B1624] via-[#2A1B2C] to-[#4A1F38] p-5 text-white">
             <div className="flex flex-wrap items-center justify-between gap-3">

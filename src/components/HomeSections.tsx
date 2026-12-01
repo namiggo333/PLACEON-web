@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { REGIONS } from "@/lib/constants";
-import { midnightCountdown, won } from "@/lib/format";
+import { cn, midnightCountdown, won } from "@/lib/format";
 import type { Space } from "@/lib/types";
 import { SpaceMedia } from "./SpaceCard";
 import { ChevronRightIcon, ClockIcon, PinIcon, SearchIcon, SparkleIcon, UsersIcon } from "./Icons";
@@ -19,38 +19,35 @@ export function MascotBanner({
 }) {
   if (compact) {
     return (
-      <div
-        className={`overflow-hidden rounded-xl3 bg-blush shadow-float ring-1 ring-white/70 ${
+      <Link
+        href="/search"
+        className={`flex items-center gap-3 overflow-hidden rounded-xl2 bg-blush shadow-card ring-1 ring-white/70 transition active:scale-[0.995] ${
           className ?? ""
         }`}
+        aria-label="공간 둘러보기"
       >
-        <div className="relative aspect-[4/3]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/mascot-hero.webp"
-            alt="핫핑크 야구모자와 돋보기를 든 이곳저곳 마스코트"
-            loading="eager"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover object-[50%_14%]"
-          />
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[12px] font-extrabold text-brand-dark shadow-sm backdrop-blur">
+        <div className="min-w-0 flex-1 py-3 pl-4">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-[12px] font-extrabold text-brand-dark shadow-sm">
             <SparkleIcon size={11} />
             이곳저곳 PICK
           </span>
-        </div>
-        <div className="flex items-center gap-2 bg-white px-3 py-2.5">
-          <p className="min-w-0 flex-1 text-[13px] font-extrabold leading-snug text-ink">
-            지금, 이곳저곳에서 특별한 공간을 만나보세요!
+          <p className="mt-1.5 text-[13.5px] font-extrabold leading-snug text-ink">
+            지금, 이곳저곳에서
+            <br />
+            특별한 공간을 만나보세요!
           </p>
-          <Link
-            href="/search"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-white shadow-pop transition hover:bg-brand-dark"
-            aria-label="공간 둘러보기"
-          >
-            <ChevronRightIcon size={16} />
-          </Link>
         </div>
-      </div>
+        <div className="relative mr-3 h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full ring-4 ring-white/80">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/mascot-hero.webp"
+            alt="돋보기를 든 이곳저곡 마스코트"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-[50%_18%]"
+          />
+        </div>
+      </Link>
     );
   }
 
@@ -185,54 +182,85 @@ export function TimeDealSection({ spaces }: { spaces: Space[] }) {
   if (!deals.length) return null;
 
   return (
-    <section className="overflow-hidden rounded-xl2 bg-gradient-to-br from-[#1B1624] via-[#2A1B2C] to-[#4A1F38] px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-white">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white shadow-pop">
-            <SparkleIcon size={17} />
-          </span>
-          <div>
-            <h2 className="text-base font-extrabold sm:text-lg">오늘의 공실 타임특가</h2>
-            <p className="text-[12px] text-white/60">비어 있는 시간대를 최대 25% 할인가로</p>
+    <section className="overflow-hidden rounded-xl2 bg-gradient-to-br from-[#1B1624] via-[#2A1B2C] to-[#4A1F38] px-4 py-6 sm:px-6 sm:py-7">
+      <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.7fr)] sm:items-center sm:gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:block">
+          <div className="flex items-center gap-2 text-white">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white shadow-pop">
+              <SparkleIcon size={17} />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold sm:text-lg">오늘의 공실 타임특가</h2>
+              <p className="text-[12px] text-white/60">비어 있는 시간대를 할인가로</p>
+            </div>
           </div>
+          <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-white/90 backdrop-blur sm:mt-3 sm:inline-flex">
+            <ClockIcon size={14} />
+            <span className="text-[12px] font-medium">오늘 마감까지</span>
+            <span className="text-sm font-extrabold tabular-nums tracking-wider">{countdown}</span>
+          </span>
         </div>
-        <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-white/90 backdrop-blur">
-          <ClockIcon size={14} />
-          <span className="text-[12px] font-medium">오늘 마감까지</span>
-          <span className="text-sm font-extrabold tabular-nums tracking-wider">{countdown}</span>
-        </span>
-      </div>
 
-      <div className="no-scrollbar mt-4 flex gap-3 overflow-x-auto pb-1">
+      <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1 sm:pb-0">
         {deals.map((space) => {
           const finalPrice = Math.round((space.pricePerHour * (100 - space.discountRate)) / 100);
+          /* 특가가 1건이면 넓은 카드로 — 어두운 띠 안에 카드 하나만 떠 있던 빈 공간을 없앤다 */
+          const wide = deals.length === 1;
           return (
             <Link
               key={space.id}
               href={`/spaces/${space.id}`}
-              className="group w-[220px] shrink-0 overflow-hidden rounded-xl bg-white/95 shadow-sm transition hover:-translate-y-0.5 sm:w-[240px]"
+              className={cn(
+                "group shrink-0 overflow-hidden rounded-xl bg-white/95 shadow-sm transition hover:-translate-y-0.5",
+                wide ? "flex w-full items-stretch" : "w-[220px] sm:w-[240px]"
+              )}
             >
-              <div className="relative h-28 overflow-hidden">
+              <div
+                className={cn(
+                  "relative overflow-hidden",
+                  wide ? "h-auto w-[118px] shrink-0 sm:w-[42%] sm:max-w-[360px]" : "h-28"
+                )}
+              >
                 <SpaceMedia space={space} />
                 <span className="badge absolute left-2 top-2 bg-brand text-white">
                   {space.discountRate}% OFF
                 </span>
               </div>
-              <div className="p-3">
+              <div className={cn("min-w-0 flex-1", wide ? "flex flex-col justify-center gap-1 p-4" : "p-3")}>
                 <p className="text-[12px] font-medium text-ink-mute">
                   {space.region} {space.district}
                 </p>
-                <p className="mt-0.5 truncate text-sm font-bold text-ink group-hover:text-brand-dark">
+                <p
+                  className={cn(
+                    "truncate font-bold text-ink group-hover:text-brand-dark",
+                    wide ? "text-[15px] sm:text-[17px]" : "mt-0.5 text-sm"
+                  )}
+                >
                   {space.name}
                 </p>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-sm font-extrabold text-brand-dark">{won(finalPrice)}</span>
+                {wide && (
+                  <p className="truncate text-[12px] text-ink-soft">
+                    최대 {space.capacity}명 · 오늘 특가
+                  </p>
+                )}
+                <div className={cn("flex items-baseline gap-1.5", wide ? "mt-1" : "mt-1")}>
+                  <span className={cn("font-extrabold text-brand-dark", wide ? "text-[17px] sm:text-[19px]" : "text-sm")}>
+                    {won(finalPrice)}
+                  </span>
                   <span className="text-[12px] text-ink-mute line-through">{won(space.pricePerHour)}</span>
+                  <span className="text-[12px] text-ink-mute">/시간</span>
+                  {wide && (
+                    <span className="ml-auto hidden items-center gap-0.5 text-[12px] font-bold text-brand-dark sm:inline-flex">
+                      특가 보기
+                      <ChevronRightIcon size={14} />
+                    </span>
+                  )}
                 </div>
               </div>
             </Link>
           );
         })}
+        </div>
       </div>
     </section>
   );

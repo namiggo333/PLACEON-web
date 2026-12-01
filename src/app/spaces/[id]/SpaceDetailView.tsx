@@ -26,6 +26,11 @@ import { calcTotal, cn, formatDate, formatTime, shortId, timeRange, todayISO, wo
 import { SITE_URL } from "@/lib/site-url";
 import type { Booking } from "@/lib/types";
 
+/** 로그인 후 돌아왔을 때 그대로 채우기 위한 예약 입력값 (이 브라우저에만) */
+function draftKey(spaceId: string) {
+  return `igotjeogot:booking-draft:${spaceId}`;
+}
+
 export default function SpaceDetailView() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
@@ -60,6 +65,39 @@ export default function SpaceDetailView() {
       setPhone((value) => value || user.phone);
     }
   }, [user]);
+
+  /* 로그인하러 다녀오면서 방금 고른 날짜·시간·인원이 사라지지 않게 복원한다 */
+  useEffect(() => {
+    if (!space || !user) return;
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(draftKey(space.id));
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    try {
+      const draft = JSON.parse(raw) as {
+        date?: string;
+        startTime?: string;
+        hours?: number;
+        guests?: number;
+        memo?: string;
+      };
+      if (draft.date) setDate(draft.date);
+      if (draft.startTime) setStartTime(draft.startTime);
+      if (draft.hours) setHours(draft.hours);
+      if (draft.guests) setGuests(draft.guests);
+      if (draft.memo) setMemo(draft.memo);
+    } catch {
+      /* 형식이 깨졌으면 그냥 무시 */
+    }
+    try {
+      sessionStorage.removeItem(draftKey(space.id));
+    } catch {
+      /* noop */
+    }
+  }, [space?.id, user]);
 
   useEffect(() => {
     if (!space) return;
@@ -132,6 +170,14 @@ export default function SpaceDetailView() {
     if (!space) return;
     setError("");
     if (!user) {
+      try {
+        sessionStorage.setItem(
+          draftKey(space.id),
+          JSON.stringify({ date, startTime, hours, guests, memo })
+        );
+      } catch {
+        /* 저장 실패해도 로그인은 진행한다 */
+      }
       router.push(`/auth?next=${encodeURIComponent(`/spaces/${space.id}`)}`);
       return;
     }
@@ -382,17 +428,13 @@ export default function SpaceDetailView() {
             </div>
           ) : (
             <form ref={formRef} onSubmit={submit} className="card p-4 sm:p-5">
-              <div className="flex items-baseline justify-between">
-                <div className="ui-price-row">
-                  {space.discountRate > 0 && (
-                    <span className="ui-price-rate">{space.discountRate}%</span>
-                  )}
-                  <span className="ui-price-main">{won(total)}</span>
-                  <span className="ui-price-unit">/ {hours}시간</span>
-                </div>
-                {space.discountRate > 0 && <span className="ui-price-orig">{won(subtotal)}</span>}
+              {/* 가격은 위 가격 패널과 아래 합계에서만 — 카드 머리에서 또 반복하지 않는다 */}
+              <div className="flex items-baseline justify-between gap-2 border-b border-ink-line pb-3">
+                <h2 className="text-[16px] font-extrabold text-ink">예약하기</h2>
+                <p className="text-[12px] text-ink-mute">
+                  시간당 {won(Math.round((space.pricePerHour * (100 - space.discountRate)) / 100))} · 최대 {space.capacity}명
+                </p>
               </div>
-              <p className="mt-1 text-[12px] text-ink-mute">시간당 {won(space.pricePerHour)} · 최대 {space.capacity}명</p>
 
               <div className="mt-4 space-y-4">
                 <div>

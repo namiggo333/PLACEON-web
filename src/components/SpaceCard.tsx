@@ -41,22 +41,29 @@ export function SpaceMedia({
       )}
     >
       <div
-        className="absolute inset-0 opacity-30"
+        className="absolute inset-0 opacity-40"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 20% 20%, rgba(255,255,255,.65) 0, transparent 45%), radial-gradient(circle at 85% 0%, rgba(255,255,255,.35) 0, transparent 40%), radial-gradient(rgba(255,255,255,.4) 1px, transparent 1px)",
-          backgroundSize: "auto, auto, 18px 18px",
+            "radial-gradient(circle at 20% 15%, rgba(255,255,255,.75) 0, transparent 48%), radial-gradient(circle at 88% 4%, rgba(255,255,255,.45) 0, transparent 42%), radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px)",
+          backgroundSize: "auto, auto, 16px 16px",
         }}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
-      <span
-        className={cn(
-          "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow",
-          emojiSize
-        )}
-      >
-        {category.emoji}
-      </span>
+      {/* 사진이 없는 공간도 카드가 비어 보이지 않게 — 카테고리 아이콘을 배지처럼 가운데에 */}
+      <div className="absolute inset-0 grid place-items-center">
+        <span
+          className={cn(
+            "grid place-items-center rounded-2xl bg-white/70 shadow-sm ring-1 ring-white/80 backdrop-blur-sm",
+            emojiSize.includes("7xl")
+              ? "h-28 w-28 text-[56px] sm:h-36 sm:w-36 sm:text-[72px]"
+              : emojiSize.includes("sm:")
+                ? "h-12 w-12 text-[26px] sm:h-16 sm:w-16 sm:text-[38px]"
+                : "h-16 w-16 text-[34px]"
+          )}
+          aria-hidden
+        >
+          {category.emoji}
+        </span>
+      </div>
       {showLabel && (
         <span className="absolute bottom-3 left-3 rounded-md bg-white/85 px-2 py-0.5 text-[12px] font-bold text-ink">
           {category.label}
@@ -98,16 +105,16 @@ export function SpaceCard({
         <SpaceMedia space={space} emojiSize="text-2xl sm:text-[42px]" />
 
         {space.featured && (
-          <span className="absolute left-1.5 top-1.5 rounded-md bg-ink/80 px-1.5 py-0.5 text-[12px] font-bold leading-4 text-white backdrop-blur sm:left-2.5 sm:top-2.5">
+          <span className="absolute left-2.5 top-2.5 rounded-md bg-ink/80 px-1.5 py-0.5 text-[12px] font-bold leading-4 text-white backdrop-blur">
             광고
           </span>
         )}
 
         {(closed || showDeal) && (
-          <div className="absolute left-1.5 bottom-1.5 flex flex-wrap gap-1 sm:left-2.5 sm:bottom-2.5">
+          <div className="absolute bottom-2.5 left-2.5 flex flex-wrap gap-1">
             {closed && <span className="ui-badge ui-badge--closed">마감</span>}
             {showDeal && (
-              <span className="ui-badge ui-badge--deal">타임특가 {space.discountRate}%</span>
+              <span className="ui-badge ui-badge--deal">타임특가</span>
             )}
           </div>
         )}

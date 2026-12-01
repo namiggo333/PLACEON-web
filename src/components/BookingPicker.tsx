@@ -66,57 +66,63 @@ export function SlotGrid({
   onChange: (start: string) => void;
   emptyHint?: string;
 }) {
-  const selectedIndex = statuses.findIndex((slot) => slot.start === value);
+  /* 이미 지난 시간은 그리지 않는다 — 오후에 대여 페이지를 열면 슬롯 절반이 '지난 시간'이었다 */
+  const visible = statuses.filter((slot) => !slot.past);
+  const hiddenPast = statuses.length - visible.length;
+  const selectedIndex = visible.findIndex((slot) => slot.start === value);
   const endIndex = selectedIndex >= 0 ? selectedIndex + hours - 1 : -1;
-  const available = statuses.filter((slot) => !slot.taken && !slot.past).length;
+  const available = visible.filter((slot) => !slot.taken).length;
+  const takenCount = visible.filter((slot) => slot.taken).length;
 
   return (
     <div>
-      <div className="ui-slot-grid">
-        {statuses.map((slot, index) => {
-          const selected = index === selectedIndex;
-          const inRange = selectedIndex >= 0 && index > selectedIndex && index <= endIndex;
-          const isEnd = index === endIndex && index !== selectedIndex;
-          const [hh, mm] = slot.start.split(":");
-          const label = slot.past
-            ? "지난 시간"
-            : slot.taken
-              ? slot.blockedBy === "block"
-                ? "차단됨"
-                : "마감"
-              : "";
-          return (
-            <button
-              key={slot.start}
-              type="button"
-              aria-pressed={selected}
-              aria-label={`${formatTime(slot.start)}${label ? ` ${label}` : ""}`}
-              disabled={slot.taken || slot.past}
-              onClick={() => onChange(slot.start)}
-              className={cn(
-                "ui-slot",
-                slot.taken && "is-booked",
-                slot.past && "is-past",
-                inRange && "is-range",
-                !slot.taken && !slot.past && selected && "shadow-sm"
-              )}
-            >
-              <span>
-                {hh}
-                <span className="opacity-70">:{mm}</span>
-              </span>
-              {selected && <span className="ui-slot-tag">시작</span>}
-              {isEnd && !selected && <span className="ui-slot-tag">종료</span>}
-              {!selected && !isEnd && label && <span className="ui-slot-tag">{label}</span>}
-            </button>
-          );
-        })}
-      </div>
-      <p className="ui-slot-note mt-2">
-        {available === 0
-          ? (emptyHint ?? "이 날은 예약 가능한 시간이 없어요. 다른 날짜를 골라 주세요.")
-          : "회색 사선으로 표시된 시간은 예약·차단되었거나 지난 시간이에요."}
-      </p>
+      {visible.length > 0 && (
+        <div className="ui-slot-grid">
+          {visible.map((slot, index) => {
+            const selected = index === selectedIndex;
+            const inRange = selectedIndex >= 0 && index > selectedIndex && index <= endIndex;
+            const isEnd = index === endIndex && index !== selectedIndex;
+            const [hh, mm] = slot.start.split(":");
+            const label = slot.taken ? (slot.blockedBy === "block" ? "차단됨" : "마감") : "";
+            return (
+              <button
+                key={slot.start}
+                type="button"
+                aria-pressed={selected}
+                aria-label={`${formatTime(slot.start)}${label ? ` ${label}` : ""}`}
+                disabled={slot.taken}
+                onClick={() => onChange(slot.start)}
+                className={cn(
+                  "ui-slot",
+                  slot.taken && "is-booked",
+                  inRange && "is-range",
+                  !slot.taken && selected && "shadow-sm"
+                )}
+              >
+                <span>
+                  {hh}
+                  <span className="opacity-70">:{mm}</span>
+                </span>
+                {selected && <span className="ui-slot-tag">시작</span>}
+                {isEnd && !selected && <span className="ui-slot-tag">종료</span>}
+                {!selected && !isEnd && label && <span className="ui-slot-tag">{label}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {available === 0 ? (
+        <p className="ui-slot-note mt-2">
+          {emptyHint ?? "이 날은 예약 가능한 시간이 없어요. 다른 날짜를 골라 주세요."}
+        </p>
+      ) : takenCount > 0 ? (
+        <p className="ui-slot-note mt-2">
+          회색 사선으로 표시된 시간은 이미 예약·차단된 시간이에요.
+          {hiddenPast > 0 && ` · 지난 시간 ${hiddenPast}개는 숨겼어요`}
+        </p>
+      ) : hiddenPast > 0 ? (
+        <p className="ui-slot-note mt-2">지난 시간 {hiddenPast}개는 숨기고 보여드려요.</p>
+      ) : null}
     </div>
   );
 }

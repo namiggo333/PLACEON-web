@@ -230,14 +230,7 @@ function SiteFooter() {
       </div>
       <div className="border-t border-ink-line/70">
         <div className="container-page py-4 text-[12px] leading-relaxed text-ink-mute">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Link href="/terms" className="font-semibold text-ink-soft hover:text-brand-dark">이용약관</Link>
-            <span className="text-ink-line">|</span>
-            <Link href="/privacy" className="font-semibold text-ink-soft hover:text-brand-dark">개인정보처리방침</Link>
-            <span className="text-ink-line">|</span>
-            <Link href="/refund" className="font-semibold text-ink-soft hover:text-brand-dark">취소·환불 규정</Link>
-          </div>
-          <p className="mt-2">
+          <p>
             상호 이곳저곳 · 대표자 박기남 · 사업자등록번호: 사업자 등록 후 기재 · 통신판매업 신고: 신고 후 기재
             <br className="hidden sm:block" />
             주소: 사업장 주소 등록 후 기재 · 문의 namiggo333@gmail.com

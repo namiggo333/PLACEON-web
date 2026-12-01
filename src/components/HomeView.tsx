@@ -96,19 +96,33 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
                 </span>
               </h1>
 
-              <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-ink-soft sm:text-base">
+              <p className="mt-3 max-w-lg text-[13.5px] leading-relaxed text-ink-soft sm:mt-3.5 sm:text-base">
                 파티룸 · 키즈룸 · 연습실 · 촬영스튜디오 · 회의실 · 공유주방 · 루프탑 · 스터디룸.{" "}
-                <br className="hidden sm:block" />
                 실시간으로 비어 있는 공간을 골라 시간당 요금으로 예약하세요.
               </p>
 
-              <MascotBanner compact className="mt-5 lg:hidden" />
-
-              <div className="mt-5 max-w-3xl sm:mt-6">
+              {/* 검색은 모바일 첫 화면 안에 — 배너는 검색 아래로 내렸다 */}
+              <div className="mt-4 max-w-3xl sm:mt-6">
                 <SearchPanel />
               </div>
 
-              <div className="mt-6 flex max-w-md divide-x divide-brand/15 sm:max-w-lg">
+              <div className="mt-3 flex flex-wrap gap-1.5 sm:hidden">
+                {[
+                  { icon: "⚡", label: "실시간 공실" },
+                  { icon: "🗓", label: "예약 요청" },
+                  { icon: "🩷", label: "입금하면 확정" },
+                ].map((item) => (
+                  <span
+                    key={item.label}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1.5 text-[12px] font-bold text-ink ring-1 ring-brand/10"
+                  >
+                    <span aria-hidden>{item.icon}</span>
+                    {item.label}
+                  </span>
+                ))}
+              </div>
+
+              <div className="mt-6 hidden max-w-md divide-x divide-brand/15 sm:flex sm:max-w-lg">
                 {[
                   { icon: "⚡", label: "실시간 공실", hint: "비어 있는 시간만 노출" },
                   { icon: "🗓", label: "예약 요청", hint: "날짜·시간만 고르면 끝" },
@@ -125,6 +139,8 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
                   </div>
                 ))}
               </div>
+
+              <MascotBanner compact className="mt-5 lg:hidden" />
             </div>
 
             <div className="hidden lg:block">

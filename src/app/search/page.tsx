@@ -81,13 +81,13 @@ function SearchContent() {
         <CategoryChips active={category} onSelect={setCategory} />
       </div>
 
-      {/* 스크롤해도 필터가 따라오도록 상단 고정 (모바일 360px에서도 한 줄 가로 스크롤) */}
+      {/* 스크롤해도 필터가 따라오도록 상단 고정 (모바일 390px에서도 4칸이 한 줄에 들어간다) */}
       <div className="sticky top-14 z-20 -mx-4 mt-3 border-y border-ink-line bg-white/95 px-4 py-2 backdrop-blur md:top-16">
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-2">
           <select
             value={region}
             onChange={(event) => setRegion(event.target.value)}
-            className="h-10 shrink-0 rounded-full border border-ink-line bg-white px-3 text-[14px] font-semibold text-ink focus:border-brand focus:outline-none"
+            className="h-10 w-full min-w-0 rounded-full border border-ink-line bg-white pl-3 pr-1 text-[13px] font-semibold text-ink focus:border-brand focus:outline-none sm:w-auto sm:pr-2.5 sm:text-[14px]"
             aria-label="지역"
           >
             <option value="all">지역 전체</option>
@@ -100,7 +100,7 @@ function SearchContent() {
           <select
             value={price}
             onChange={(event) => setPrice(event.target.value)}
-            className="h-10 shrink-0 rounded-full border border-ink-line bg-white px-3 text-[14px] font-semibold text-ink focus:border-brand focus:outline-none"
+            className="h-10 w-full min-w-0 rounded-full border border-ink-line bg-white pl-3 pr-1 text-[13px] font-semibold text-ink focus:border-brand focus:outline-none sm:w-auto sm:pr-2.5 sm:text-[14px]"
             aria-label="가격대"
           >
             {PRICE_RANGES.map((range) => (
@@ -112,7 +112,7 @@ function SearchContent() {
           <select
             value={guests}
             onChange={(event) => setGuests(Number(event.target.value))}
-            className="h-10 shrink-0 rounded-full border border-ink-line bg-white px-3 text-[14px] font-semibold text-ink focus:border-brand focus:outline-none"
+            className="h-10 w-full min-w-0 rounded-full border border-ink-line bg-white pl-3 pr-1 text-[13px] font-semibold text-ink focus:border-brand focus:outline-none sm:w-auto sm:pr-2.5 sm:text-[14px]"
             aria-label="인원"
           >
             <option value={0}>인원 전체</option>
@@ -122,39 +122,40 @@ function SearchContent() {
               </option>
             ))}
           </select>
-          {SORTS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setSort(item.key)}
-              aria-pressed={sort === item.key}
-              className="ui-chip shrink-0"
-            >
-              {item.label}
-            </button>
-          ))}
-          {activeCount > 0 && (
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SortKey)}
+            className="h-10 w-full min-w-0 rounded-full border border-ink-line bg-white pl-3 pr-1 text-[13px] font-semibold text-ink focus:border-brand focus:outline-none sm:w-auto sm:pr-2.5 sm:text-[14px]"
+            aria-label="정렬"
+          >
+            {SORTS.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {activeCount > 0 && (
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <p className="min-w-0 truncate text-[12px] text-ink-mute">
+              {[
+                region !== "all" ? region : null,
+                price !== "all" ? priceLabel : null,
+                guests > 0 ? `${guests}명 이상` : null,
+                sort !== "recommend" ? "가격 낮은순" : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
             <button
               type="button"
               onClick={reset}
-              className="ui-chip ui-chip--action shrink-0"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ink-line px-2.5 py-1 text-[12px] font-semibold text-ink-soft"
             >
-              <CloseIcon size={13} />
+              <CloseIcon size={12} />
               초기화
             </button>
-          )}
-        </div>
-        {activeCount > 0 && (
-          <p className="mt-1 text-[12px] text-ink-mute">
-            {[
-              region !== "all" ? region : null,
-              price !== "all" ? priceLabel : null,
-              guests > 0 ? `${guests}명 이상` : null,
-              sort !== "recommend" ? "가격 낮은순" : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
+          </div>
         )}
       </div>
 
