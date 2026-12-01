@@ -606,21 +606,23 @@ export default function PayView() {
       </main>
 
       {!done && (
-        <div className="ui-cta-bar md:hidden">
-          <div className="ui-cta-sum">
-            <small>
-              {formatDate(date)} {timeRange(startTime, hours)} · {hours}시간
-            </small>
-            <strong>{won(total)}</strong>
+        <div className="md:hidden">
+          <div className="ui-cta-bar">
+            <div className="ui-cta-sum">
+              <small>
+                {formatDate(date)} {timeRange(startTime, hours)} · {hours}시간
+              </small>
+              <strong>{won(total)}</strong>
+            </div>
+            <button
+              type="button"
+              onClick={() => formRef.current?.requestSubmit()}
+              disabled={submitting}
+              className="ui-cta-btn"
+            >
+              {submitting ? "접수 중…" : "예약 신청하기"}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => formRef.current?.requestSubmit()}
-            disabled={submitting}
-            className="ui-cta-btn"
-          >
-            {submitting ? "접수 중…" : "예약 신청하기"}
-          </button>
         </div>
       )}
 

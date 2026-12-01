@@ -625,25 +625,28 @@ export default function SpaceDetailView() {
         </div>
       </div>
 
-      {/* 하단 고정 CTA — 합계와 지금 해야 할 일을 한 줄로 */}
+      {/* 하단 고정 CTA — 합계와 지금 해야 할 일을 한 줄로. 데스크톱은 오른쪽 예약 카드를 쓰므로 숨긴다.
+          (ui-cta-bar 의 display 가 유틸리티보다 뒤에 로드되므로 md:hidden 은 바깥 감싸개에 건다) */}
       {!done && (
-        <div className="ui-cta-bar md:hidden">
-          <div className="ui-cta-sum">
-            <small>
-              {slotReady
-                ? `${formatDate(date)} ${timeRange(startTime, hours)} · ${hours}시간`
-                : "날짜와 시간을 골라 주세요"}
-            </small>
-            <strong>{won(total)}</strong>
+        <div className="md:hidden">
+          <div className="ui-cta-bar">
+            <div className="ui-cta-sum">
+              <small>
+                {slotReady
+                  ? `${formatDate(date)} ${timeRange(startTime, hours)} · ${hours}시간`
+                  : "날짜와 시간을 골라 주세요"}
+              </small>
+              <strong>{won(total)}</strong>
+            </div>
+            <button
+              type="button"
+              onClick={handleCta}
+              disabled={submitting}
+              className="ui-cta-btn"
+            >
+              {ctaLabel}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleCta}
-            disabled={submitting}
-            className="ui-cta-btn"
-          >
-            {ctaLabel}
-          </button>
         </div>
       )}
     </div>
