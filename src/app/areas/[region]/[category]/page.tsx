@@ -63,10 +63,11 @@ export default async function RegionCategoryPage({ params }: { params: Promise<P
         <span className="font-bold text-ink-soft">{label}</span>
       </nav>
 
-      <h1 className="mt-2 text-2xl font-extrabold text-ink">
-        {region} {label} <span className="text-brand-dark">{matched.length}</span>
+      <p className="ui-eyebrow mt-3">AREA</p>
+      <h1 className="mt-1 text-[26px] font-extrabold tracking-[-0.03em] text-ink sm:text-[32px]">
+        {region} {label} <span className="text-brand-deep">{matched.length}</span>
       </h1>
-      <p className="mt-2 text-sm text-ink-soft">
+      <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
         {matched.length > 0
           ? `${region}에서 ${label}으로 예약할 수 있는 공간이에요. 시간 단위로 고르고, 예약·입금 안내를 한 번에 받아 보세요.`
           : `${region} ${label} 공간은 아직 준비 중이에요. 다른 카테고리나 가까운 지역을 확인해 보세요.`}
@@ -79,7 +80,7 @@ export default async function RegionCategoryPage({ params }: { params: Promise<P
           ))}
         </div>
       ) : (
-        <div className="card mt-6 p-8 text-center">
+        <div className="ui-cardx mt-6 p-8 text-center">
           <p className="text-sm font-bold text-ink">이 조합에는 아직 공개된 공간이 없어요</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Link href={`/areas/${regionSlugValue}`} className="btn-soft btn-sm">

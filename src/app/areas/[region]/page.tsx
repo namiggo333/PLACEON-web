@@ -53,10 +53,11 @@ export default async function RegionLandingPage({ params }: { params: Promise<Pa
         <span className="font-bold text-ink-soft">{region}</span>
       </nav>
 
-      <h1 className="mt-2 text-2xl font-extrabold text-ink">
-        {region} 공간대여 <span className="text-brand-dark">{inRegion.length}</span>
+      <p className="ui-eyebrow mt-3">AREA</p>
+      <h1 className="mt-1 text-[26px] font-extrabold tracking-[-0.03em] text-ink sm:text-[32px]">
+        {region} 공간대여 <span className="text-brand-deep">{inRegion.length}</span>
       </h1>
-      <p className="mt-2 text-sm text-ink-soft">
+      <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
         {inRegion.length > 0
           ? `${region}에서 지금 예약할 수 있는 공간이에요. 시간 단위로 골라 바로 예약하고, 입금 안내까지 한 번에 확인하세요.`
           : `${region}에는 아직 공개된 공간이 없어요. 곧 사장님들의 공간이 열리면 이 페이지에서 바로 만날 수 있어요.`}
@@ -71,7 +72,7 @@ export default async function RegionLandingPage({ params }: { params: Promise<Pa
             <Link
               key={category.key}
               href={`/areas/${regionSlug(region)}/${category.key}`}
-              className="rounded-full border border-ink-line bg-white px-3.5 py-2 text-xs font-bold text-ink-soft hover:border-brand hover:text-brand-dark"
+              className="rounded-full border border-[#F2EAEF] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/40 hover:text-brand-dark"
             >
               {category.emoji} {region} {category.label} {counts.get(category.key)}
             </Link>

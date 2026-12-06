@@ -27,34 +27,44 @@ export default async function AreasIndexPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <p className="text-[12px] font-bold text-brand-dark">지역별 공간 찾기</p>
-      <h1 className="mt-1 text-2xl font-extrabold text-ink">어느 동네에서 모일까요?</h1>
-      <p className="mt-2 text-sm text-ink-soft">
-        지역을 고르면 그 동네에서 지금 예약할 수 있는 공간과 카테고리별 모음이 나옵니다.
-      </p>
+      <div className="ui-section-head">
+        <p className="ui-eyebrow">AREA</p>
+        <h1 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink sm:text-[32px]">
+          어느 동네에서 모일까요?
+        </h1>
+        <p className="ui-section-sub">
+          지역을 고르면 그 동네에서 지금 예약할 수 있는 공간과 카테고리별 모음이 나옵니다.
+        </p>
+      </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
         {regions.map((item) => (
           <Link
             key={item.region}
             href={`/areas/${item.slug}`}
-            className="card flex items-center justify-between p-4 transition hover:border-brand/40"
+            className="ui-cardx ui-cardx-hover flex items-center justify-between px-4 py-3.5"
           >
-            <span className="text-sm font-extrabold text-ink">{item.region}</span>
-            <span className="text-[12px] font-bold text-brand-dark">
+            <span className="text-[14.5px] font-extrabold text-ink">{item.region}</span>
+            <span
+              className={
+                item.count > 0
+                  ? "rounded-full bg-brand-light px-2 py-1 text-[12px] font-extrabold text-brand-strong"
+                  : "text-[12px] font-semibold text-ink-mute"
+              }
+            >
               {item.count > 0 ? `${item.count}곳` : "준비 중"}
             </span>
           </Link>
         ))}
       </div>
 
-      <h2 className="mt-10 text-lg font-extrabold text-ink">카테고리로 찾기</h2>
+      <h2 className="mt-10 text-[20px] font-extrabold tracking-[-0.02em] text-ink">카테고리로 찾기</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         {CATEGORIES.map((category) => (
           <Link
             key={category.key}
             href={`/search?category=${category.key}`}
-            className="rounded-full border border-ink-line bg-white px-3.5 py-2 text-xs font-bold text-ink-soft hover:border-brand hover:text-brand-dark"
+            className="rounded-full border border-[#F2EAEF] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/40 hover:text-brand-dark"
           >
             {category.emoji} {category.label}
           </Link>
@@ -63,7 +73,7 @@ export default async function AreasIndexPage() {
 
       {spaces.length > 0 && (
         <>
-          <h2 className="mt-10 text-lg font-extrabold text-ink">지금 예약할 수 있는 공간</h2>
+          <h2 className="mt-10 text-[20px] font-extrabold tracking-[-0.02em] text-ink">지금 예약할 수 있는 공간</h2>
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {spaces.slice(0, 6).map((space) => (
               <SpaceCard key={space.id} space={space} />
