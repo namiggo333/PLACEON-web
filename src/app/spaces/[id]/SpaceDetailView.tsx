@@ -238,15 +238,15 @@ export default function SpaceDetailView() {
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] lg:items-start lg:gap-8">
         {/* ── 1. 사진 · 이름 · 가격 ─────────────────────────────── */}
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <div className="overflow-hidden rounded-xl2 border border-ink-line">
-            <div className="aspect-[4/3] w-full sm:aspect-[16/9]">
+          <div className="group overflow-hidden rounded-[26px] border border-[#F2EAEF] bg-white shadow-[var(--sh-2)]">
+            <div className="aspect-[4/3] w-full">
               <SpaceMedia
                 space={
                   photos.length > 0
                     ? { ...space, imageUrls: [photos[safePhotoIndex]], imageUrl: photos[safePhotoIndex] }
                     : space
                 }
-                emojiSize="text-7xl"
+                size="lg"
               />
             </div>
             {photos.length > 1 && (
@@ -292,36 +292,39 @@ export default function SpaceDetailView() {
 
           <div className="mt-5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="ui-badge ui-badge--closed bg-white text-ink-soft ring-1 ring-ink-line">
-                {category.emoji} {category.label}
+              <span className="ui-badge bg-white text-ink-soft ring-1 ring-[#F2EAEF]">
+                {category.label}
               </span>
-              {space.featured && <span className="ui-badge bg-ink text-white">광고</span>}
+              {space.featured && <span className="ui-badge bg-ink/80 text-white">광고</span>}
               {space.timeDeal && space.discountRate > 0 && (
                 <span className="ui-badge ui-badge--deal">타임특가 {space.discountRate}%</span>
               )}
             </div>
-            <h1 className="mt-2.5 text-[24px] font-extrabold leading-snug tracking-tight text-ink sm:text-[30px]">
+            <h1 className="mt-2.5 text-[26px] font-extrabold leading-snug tracking-[-0.03em] text-ink sm:text-[32px]">
               {space.name}
             </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-ink-soft">
-              <span className="inline-flex items-center gap-1">
-                <PinIcon size={14} className="text-ink-mute" />
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
+              <span className="inline-flex items-center gap-1 rounded-full bg-ink-line/35 px-2.5 py-1">
+                <PinIcon size={13} className="text-ink-mute" />
                 {[space.region, space.district].filter(Boolean).join(" ") || "위치는 예약 확정 후 안내"}
               </span>
-              <span className="inline-flex items-center gap-1">
-                <UsersIcon size={14} className="text-ink-mute" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-ink-line/35 px-2.5 py-1">
+                <UsersIcon size={13} className="text-ink-mute" />
                 최대 {space.capacity}명
               </span>
               {REVIEWS_ENABLED && space.reviewCount > 0 && (
-                <span className="inline-flex items-center gap-1">★ {space.rating.toFixed(1)} ({space.reviewCount})</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-ink-line/35 px-2.5 py-1">
+                  ★ {space.rating.toFixed(1)} ({space.reviewCount})
+                </span>
               )}
             </div>
 
-            <div className="ui-price-row mt-3 rounded-2xl bg-brand-light/60 px-3.5 py-3">
+            <div className="ui-price-row ui-price-panel mt-4 flex-wrap items-baseline px-4 py-3.5">
               {space.discountRate > 0 && <span className="ui-price-rate">{space.discountRate}%</span>}
-              <span className="ui-price-main">{won(Math.round((space.pricePerHour * (100 - space.discountRate)) / 100))}</span>
+              <span className="ui-price-main text-[22px]">{won(Math.round((space.pricePerHour * (100 - space.discountRate)) / 100))}</span>
               <span className="ui-price-unit">/시간</span>
               {space.discountRate > 0 && <span className="ui-price-orig">{won(space.pricePerHour)}</span>}
+              <span className="ml-auto hidden text-[12px] font-semibold text-ink-mute sm:inline">입금 확인 후 예약 확정</span>
             </div>
           </div>
         </div>
@@ -563,17 +566,17 @@ export default function SpaceDetailView() {
         {/* ── 3. 소개 · 시설 · 안내 · 호스트 ───────────────────── */}
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <section className="border-t border-ink-line pt-6">
-            <h2 className="text-[17px] font-bold text-ink sm:text-[19px]">공간 소개</h2>
+            <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">공간 소개</h2>
             <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-ink-soft">{space.description}</p>
           </section>
 
           <section className="mt-7 border-t border-ink-line pt-6">
-            <h2 className="text-[17px] font-bold text-ink sm:text-[19px]">제공 시설</h2>
+            <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">제공 시설</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {space.amenities.map((amenity) => (
                 <span
                   key={amenity}
-                  className="inline-flex items-center gap-1 rounded-lg bg-brand-light/70 px-2.5 py-1.5 text-[13px] font-medium text-ink-soft"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#F2EAEF] bg-white px-2.5 py-1.5 text-[13px] font-semibold text-ink-soft shadow-[var(--sh-1)]"
                 >
                   <CheckIcon size={13} className="text-brand-dark" />
                   {amenity}
@@ -583,7 +586,7 @@ export default function SpaceDetailView() {
           </section>
 
           <section className="mt-7 border-t border-ink-line pt-6">
-            <h2 className="text-[17px] font-bold text-ink sm:text-[19px]">이용 안내</h2>
+            <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">이용 안내</h2>
             <ul className="mt-2 space-y-1.5 text-[15px] leading-relaxed text-ink-soft">
               <li>· 예약 신청 후 15분 안에 사장님 계좌로 입금하고 [입금했어요]를 눌러 주세요.</li>
               <li>· 입금 신호를 누르면 예약이 바로 풀리지 않고, 사장님이 확인할 때까지 유지돼요.</li>
@@ -594,8 +597,8 @@ export default function SpaceDetailView() {
           </section>
 
           <section className="mt-7 border-t border-ink-line pt-6">
-            <h2 className="text-[17px] font-bold text-ink sm:text-[19px]">호스트</h2>
-            <div className="mt-3 flex items-center justify-between rounded-xl2 border border-ink-line bg-white p-4">
+            <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">호스트</h2>
+            <div className="mt-3 flex items-center justify-between rounded-[20px] border border-[#F2EAEF] bg-white p-4 shadow-[var(--sh-1)]">
               <div className="flex items-center gap-3">
                 <span className="grid h-11 w-11 place-items-center rounded-full bg-brand-light text-base font-extrabold text-brand-dark">
                   {space.hostName.slice(0, 1)}
@@ -614,7 +617,7 @@ export default function SpaceDetailView() {
 
           {similar.length > 0 && (
             <section className="mt-8 border-t border-ink-line pt-6">
-              <h2 className="text-[17px] font-bold text-ink sm:text-[19px]">비슷한 공간</h2>
+              <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">비슷한 공간</h2>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {similar.slice(0, 2).map((item) => (
                   <SpaceCard key={item.id} space={item} />

@@ -44,6 +44,15 @@
 
   /* 관리자 화면에서 함께 쓰는 하단 내비 높이 */
   --bottom-nav-h: 56px;
+
+  /* 그림자 — 3단계만 쓴다 (카드 / 떠 있는 카드 / 브랜드 강조) */
+  --sh-1: 0 1px 2px rgba(27, 22, 36, 0.04), 0 8px 22px -14px rgba(27, 22, 36, 0.16);
+  --sh-2: 0 2px 6px rgba(27, 22, 36, 0.05), 0 22px 44px -24px rgba(27, 22, 36, 0.22);
+  --sh-3: 0 22px 50px -22px rgba(184, 13, 84, 0.30);
+  --ring-focus: 0 0 0 4px rgba(255, 46, 126, 0.16);
+
+  /* 카드 테두리 — 분홍기가 아주 옅게 섞인 라인 */
+  --line-soft: #f2eaef;
 }
 
 /* ---------- 상태 배지: 높이 24px, 글자 12px/700, 아이콘 14px 병행 ---------- */
@@ -370,9 +379,88 @@
   to { transform: translate(-50%, 0); opacity: 1; }
 }
 
-/* ---------- 공용 ---------- */
+/* ---------- 2026-12 디자인 업그레이드 ---------- */
+
+/* 작은 라벨 — 섹션 위에 붙는 영문/한글 눈썹 */
+.ui-eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand-strong);
+  line-height: 1.2;
+}
+
+/* 기본 카드 — 둥근 모서리 + 옅은 테두리 + 1단 그림자 */
+.ui-cardx {
+  border: 1px solid var(--line-soft);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--sh-1);
+}
+
+.ui-cardx-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.ui-cardx-hover:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 46, 126, 0.22);
+  box-shadow: var(--sh-2);
+}
+
+/* 유리질 표면 — 히어로 안의 작은 카드 */
+.ui-glass {
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--sh-1);
+  backdrop-filter: blur(10px);
+}
+
+/* 프리런칭 알림 띠 */
+.ui-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 46, 126, 0.18);
+  background: linear-gradient(100deg, #fff5f9 0%, #ffffff 62%, #fff0f6 100%);
+  padding: 6px 12px 6px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brand-strong);
+  letter-spacing: -0.01em;
+}
+.ui-ribbon b { font-weight: 800; }
+
+/* 섹션 머리 — 제목 + 한 줄 설명 */
+.ui-section-head { display: flex; flex-direction: column; gap: 4px; }
+.ui-section-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.ui-section-sub { font-size: 13px; font-weight: 500; color: var(--ink-mute); letter-spacing: -0.01em; }
+@media (min-width: 768px) {
+  .ui-section-title { font-size: 26px; }
+  .ui-section-sub { font-size: 13.5px; }
+}
+
+/* 가격 강조 패널 */
+.ui-price-panel {
+  border: 1px solid rgba(255, 46, 126, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(110deg, #fff2f7 0%, #ffffff 58%, #fff5f9 100%);
+}
+
+/* 공용 */
 .ui-tap { min-height: var(--tap-min); min-width: var(--tap-min); }
-.ui-quiet-card { border: 1px solid var(--line); border-radius: var(--radius-card); background: #fff; padding: var(--sp-4); }
+
+/* 키보드 포커스는 어디서나 같은 모양 */
+.ui-focus:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+.ui-quiet-card { border: 1px solid var(--line-soft); border-radius: var(--radius-card); background: #fff; padding: var(--sp-4); }
 
 @media (prefers-reduced-motion: reduce) {
   .ui-sheet,

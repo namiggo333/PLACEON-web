@@ -46,7 +46,7 @@ function SiteHeader() {
   const showItem = useShowItemMenu();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-line/70 bg-white/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink-line/70 bg-white/90 backdrop-blur-md">
       <div className="container-page flex h-16 items-center justify-between gap-3 sm:h-[74px]">
         <div className="flex min-w-0 items-center gap-3 lg:gap-5">
           <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="이곳저곳 홈">
@@ -89,6 +89,15 @@ function SiteHeader() {
                 <span className="rounded-full bg-brand-light px-1.5 py-0.5 text-[12px] font-extrabold leading-none text-brand-dark">
                   오픈예정
                 </span>
+              </Link>
+            )}
+            {pathname !== "/prelaunch" && (
+              <Link
+                href="/prelaunch"
+                className="ml-0.5 inline-flex items-center gap-1.5 rounded-full border border-brand/20 px-3 py-1.5 text-[13px] font-bold text-brand-deep transition hover:border-brand/45 hover:bg-brand-light"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+                무료 입점
               </Link>
             )}
           </nav>
@@ -211,6 +220,9 @@ function SiteFooter() {
           <div className="flex flex-col gap-2">
             <span className="font-bold text-ink">사장님</span>
             <Link href="/host" className="hover:text-brand-dark">사장님 센터</Link>
+            <Link href="/prelaunch" className="inline-flex items-center gap-1 font-semibold text-brand-deep hover:underline">
+              무료 사전 입점
+            </Link>
             {showItem && (
               <Link href="/item" className="inline-flex items-center gap-1 hover:text-brand-dark">
                 이곳저곳 Item

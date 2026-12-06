@@ -271,7 +271,7 @@ export default function HostPage() {
       pending: myBookings.filter((booking) => booking.status === "pending").length,
       confirmedCount: confirmed.length,
       exposed: mySpaces.filter((space) => space.featured).length,
-      deals: mySpaces.filter((space) => space.timeDeal).length,
+      deals: mySpaces.filter((space) => space.timeDeal && space.discountRate > 0).length,
     };
   }, [myBookings, mySpaces, thisMonth]);
 
@@ -338,7 +338,8 @@ export default function HostPage() {
       description: space.description,
       amenities: space.amenities.join(", "),
       featured: space.featured,
-      timeDeal: space.timeDeal,
+      // 할인율 0%인데 켜져 있던 타임특가는 켜진 것으로 보지 않는다 (0% 특가 잔여물 방지)
+      timeDeal: space.timeDeal && space.discountRate > 0,
       hidden: space.hidden,
       photos: space.imageUrls,
       bankName: account?.bankName ?? "",
@@ -425,6 +426,9 @@ export default function HostPage() {
     const filled = [bankName, accountNumber, accountHolder].filter(Boolean).length;
     if (filled > 0 && filled < 3) {
       return setFormError("입금 계좌는 은행·계좌번호·예금주를 모두 입력해 주세요.");
+    }
+    if (form.timeDeal && discount <= 0) {
+      return setFormError("타임특가를 켜려면 할인율을 1% 이상 입력해 주세요. (0%는 노출되지 않아요)");
     }
 
     const payload: SpaceInput = {
@@ -534,9 +538,18 @@ export default function HostPage() {
       <div className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-md text-center">
           <MascotAvatar size={92} className="mx-auto" />
-          <h1 className="mt-4 text-xl font-extrabold text-ink">사장님 센터</h1>
+          <div className="mt-4 flex justify-center">
+            <span className="ui-ribbon">
+              <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-extrabold text-white">
+                12월 프리런칭
+              </span>
+              <b>사장님 무료 사전 입점</b>
+            </span>
+          </div>
+          <h1 className="mt-3 text-[26px] font-extrabold tracking-[-0.03em] text-ink">사장님 센터</h1>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-mute">
-            공간을 등록하고 예약·광고·결제 링크를 관리하려면 사장님 계정으로 로그인해 주세요.
+            지금 등록하면 <b className="text-ink">등록비·수수료 0원</b>. 공간을 등록하고 예약·입금·전용 링크를
+            한곳에서 관리하세요.
           </p>
           {mode === "demo" && (
             <div className="mt-5">
@@ -554,19 +567,31 @@ export default function HostPage() {
               />
             </div>
           )}
-          <Link href="/auth?next=/host&role=host" className="btn-primary mt-5 w-full py-3">
-            사장님으로 로그인
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            <Link href="/auth?next=/host&role=host" className="btn-primary py-3">
+              사장님으로 로그인
+            </Link>
+            <Link href="/auth?mode=signup&role=host&next=/host" className="btn-ghost py-3">
+              무료로 공간 등록
+            </Link>
+          </div>
+          <Link
+            href="/prelaunch"
+            className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold text-brand-deep hover:underline"
+          >
+            사전 입점 혜택 자세히 보기
+            <ChevronRightIcon size={14} />
           </Link>
         </div>
 
         {/* 로그인 전 화면이 텅 비어 보이지 않게 — 사장님 센터에서 바로 하는 일 3가지 */}
-        <div className="mx-auto mt-8 max-w-md rounded-xl2 border border-ink-line bg-white p-4 text-left shadow-card">
+        <div className="mx-auto mt-8 max-w-md ui-cardx p-4 text-left sm:p-5">
           <p className="text-[13px] font-extrabold text-ink">로그인하면 바로 할 수 있어요</p>
-          <ul className="mt-2.5 space-y-2.5">
+          <ul className="mt-3 space-y-2.5">
             {[
               { icon: "🏠", title: "공간 등록 (약 3분)", desc: "사진·요금·입금 계좌만 넣으면 바로 공개" },
               { icon: "💰", title: "입금 확인 · 예약 확정", desc: "오늘 처리할 일만 모아 한 번에 확인" },
-              { icon: "🔗", title: "전용 결제 링크 · QR 공유", desc: "인스타·카톡 손님을 수수료 없이 받기" },
+              { icon: "🔗", title: "전용 예약 링크 · QR 공유", desc: "인스타·카톡 손님을 수수료 없이 받기" },
             ].map((item) => (
               <li key={item.title} className="flex items-start gap-2.5">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-light text-base" aria-hidden>
@@ -579,8 +604,8 @@ export default function HostPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 rounded-lg bg-brand-light/70 px-2.5 py-2 text-[12px] font-semibold text-brand-deep">
-            지금은 수수료 0% — 플랫폼 예약도, 결제 링크 예약도 무료예요.
+          <p className="mt-3 rounded-xl bg-brand-light/70 px-2.5 py-2 text-[12px] font-semibold text-brand-deep">
+            지금은 수수료 0% — 플랫폼 예약도, 예약 링크 예약도 무료예요.
           </p>
         </div>
       </div>
@@ -643,6 +668,34 @@ export default function HostPage() {
 
       {tab === "dashboard" && (
         <div className="mt-5 space-y-5">
+          {/* 12월 프리런칭 — 사장님 센터에서 바로 안내 링크를 돌릴 수 있게 */}
+          <section className="relative overflow-hidden rounded-[22px] border border-brand/15 bg-[linear-gradient(120deg,#FFF0F6_0%,#FFFFFF_62%,#FFF5F9_100%)] p-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-base shadow-[var(--sh-1)]" aria-hidden>
+                🎁
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[13.5px] font-extrabold text-ink">
+                  12월 프리런칭 · 등록비·수수료 0원
+                </p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-ink-soft">
+                  정식 오픈 전 사전 입점 기간이에요. 사장님도 다른 공간 사장님께 안내 링크를 보내 보세요.
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Link href="/prelaunch" className="btn-ghost btn-sm">
+                  안내 페이지
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void copy(`${origin}/prelaunch`, "사전 입점 안내 링크를 복사했어요!")}
+                  className="btn-primary btn-sm"
+                >
+                  링크 복사
+                </button>
+              </div>
+            </div>
+          </section>
           {/* 공간 점검 — 계좌·사진이 빠져 있으면 예약이 끝까지 가지 않는다. 문제가 있을 때만 보인다. */}
           {setupIssues.length > 0 && (
             <section className="rounded-xl2 border border-amber-200 bg-amber-50/70 p-4">
@@ -965,7 +1018,9 @@ export default function HostPage() {
                         </span>
                       )}
                       {space.featured && <span className="badge bg-ink text-white">AD 노출중</span>}
-                      {space.timeDeal && <span className="badge bg-brand text-white">타임특가</span>}
+                      {space.timeDeal && space.discountRate > 0 && (
+                        <span className="badge bg-brand text-white">타임특가</span>
+                      )}
                     </div>
                   </div>
                   <div className="p-3.5">

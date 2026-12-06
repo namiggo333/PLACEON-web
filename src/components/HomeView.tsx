@@ -5,9 +5,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { CategoryChips } from "@/components/Bits";
-import { MascotBanner, SearchPanel, TimeDealSection } from "@/components/HomeSections";
+import {
+  FlowStrip,
+  MascotBanner,
+  PrelaunchBar,
+  RegionShortcuts,
+  SearchPanel,
+  TimeDealSection,
+} from "@/components/HomeSections";
 import { SpaceGrid } from "@/components/SpaceCard";
-import { ChevronRightIcon, CloseIcon, SparkleIcon, StoreIcon } from "@/components/Icons";
+import { CheckIcon, ChevronRightIcon, CloseIcon, SparkleIcon, StoreIcon } from "@/components/Icons";
 import { SloganUnderline } from "@/components/Logo";
 import { fetchSoldOutSpaces } from "@/lib/availability";
 import { PRICE_RANGES, REGIONS } from "@/lib/constants";
@@ -68,24 +75,26 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFF0F6_0%,#FFF6FA_45%,#FFFCFE_82%,#FFFFFF_100%)]">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFF0F6_0%,#FFF7FA_42%,#FFFCFD_78%,#FFFFFF_100%)]">
         <div
           className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-brand/15 blur-3xl"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-[#FFD9E9]/70 blur-3xl"
+          className="pointer-events-none absolute -left-24 top-44 h-72 w-72 rounded-full bg-[#FFD9E9]/70 blur-3xl"
           aria-hidden
         />
-        <div className="container-page relative pb-8 pt-9 sm:pb-12 sm:pt-14">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-10">
+        <div className="container-page relative pb-8 pt-5 sm:pb-12 sm:pt-8">
+          <PrelaunchBar className="mb-5 max-w-xl" />
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.04fr_0.96fr] lg:items-start lg:gap-10">
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-white/80 px-3 py-1 text-[12px] font-bold text-brand-dark">
                 <SparkleIcon size={13} />
                 찾고, 예약 요청하고, 입금 확인까지 — 한 번에
               </span>
 
-              <h1 className="mt-4 heading-1 text-ink sm:text-[40px] lg:text-[44px]">
+              <h1 className="mt-3.5 heading-1 text-ink sm:text-[40px] lg:text-[44px]">
                 <span className="block">원하는 공간,</span>
                 <span className="block">
                   <span className="relative inline-block text-brand-dark">
@@ -106,58 +115,43 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
                 <SearchPanel />
               </div>
 
-              <div className="mt-3 flex flex-wrap gap-1.5 sm:hidden">
-                {[
-                  { icon: "⚡", label: "실시간 공실" },
-                  { icon: "🗓", label: "예약 요청" },
-                  { icon: "🩷", label: "입금하면 확정" },
-                ].map((item) => (
-                  <span
-                    key={item.label}
-                    className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1.5 text-[12px] font-bold text-ink ring-1 ring-brand/10"
-                  >
-                    <span aria-hidden>{item.icon}</span>
-                    {item.label}
-                  </span>
-                ))}
-              </div>
+              <FlowStrip className="mt-3 sm:mt-4" />
 
-              <div className="mt-6 hidden max-w-md divide-x divide-brand/15 sm:flex sm:max-w-lg">
-                {[
-                  { icon: "⚡", label: "실시간 공실", hint: "비어 있는 시간만 노출" },
-                  { icon: "🗓", label: "예약 요청", hint: "날짜·시간만 고르면 끝" },
-                  { icon: "🩷", label: "입금하면 확정", hint: "결제 전 금액 그대로" },
-                ].map((item) => (
-                  <div key={item.label} className="px-4 first:pl-0 last:pr-0 sm:px-6">
-                    <p className="text-[13px] font-extrabold text-ink sm:text-sm">
-                      <span aria-hidden className="mr-1">
-                        {item.icon}
-                      </span>
-                      {item.label}
-                    </p>
-                    <p className="mt-1 text-[12px] text-ink-mute">{item.hint}</p>
-                  </div>
-                ))}
-              </div>
-
-              <MascotBanner compact className="mt-5 lg:hidden" />
+              <MascotBanner compact className="mt-4 lg:hidden" />
             </div>
 
             <div className="hidden lg:block">
               <MascotBanner />
-              <p className="mt-3 text-center text-[12px] font-semibold text-ink-mute">
-                마음에 드는 공간을 고르고, 예약·입금 안내까지 한 번에!
-              </p>
+              <div className="mt-3 flex items-center justify-center gap-2 text-[12px] font-semibold text-ink-mute">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-brand/10">
+                  <CheckIcon size={12} className="text-brand" />
+                  실시간 공실
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-brand/10">
+                  <CheckIcon size={12} className="text-brand" />
+                  예약 요청 3분
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-brand/10">
+                  <CheckIcon size={12} className="text-brand" />
+                  입금 확인 후 확정
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="container-page -mt-1 space-y-10 pb-4 pt-6 sm:space-y-12 sm:pt-8">
+      <div className="container-page space-y-11 pb-4 pt-8 sm:space-y-14 sm:pt-10">
         <section>
-          <div className="mb-2.5 flex items-center justify-between">
-            <h2 className="section-title">어떤 공간이 필요하세요?</h2>
-            <Link href="/search" className="flex items-center gap-0.5 text-xs font-semibold text-ink-mute hover:text-brand-dark">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <div className="ui-section-head">
+              <p className="ui-eyebrow">CATEGORY</p>
+              <h2 className="ui-section-title">어떤 공간이 필요하세요?</h2>
+            </div>
+            <Link
+              href="/search"
+              className="flex shrink-0 items-center gap-0.5 pb-1 text-[13px] font-bold text-ink-mute transition hover:text-brand-dark"
+            >
               전체 보기
               <ChevronRightIcon size={14} />
             </Link>
@@ -167,11 +161,22 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
 
         {spaces.length > 0 && <TimeDealSection spaces={spaces} />}
 
+        {spaces.length > 0 && (
+          <section>
+            <div className="mb-3 ui-section-head">
+              <p className="ui-eyebrow">NEARBY</p>
+              <h2 className="ui-section-title">가까운 지역부터 둘러보기</h2>
+            </div>
+            <RegionShortcuts spaces={spaces} />
+          </section>
+        )}
+
         <section>
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="section-title">지금 예약 가능한 공간</h2>
-              <p className="mt-1 text-xs text-ink-mute">
+            <div className="ui-section-head">
+              <p className="ui-eyebrow">NOW OPEN</p>
+              <h2 className="ui-section-title">지금 예약 가능한 공간</h2>
+              <p className="ui-section-sub">
                 {region === "all" ? "실시간으로 비어 있는 공간을 모았어요" : `${region}에서 찾은 공간`}
                 {filtered.length > 0 ? ` · ${filtered.length}곳` : ""}
               </p>
@@ -179,7 +184,7 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="ui-chip"
+              className="ui-chip ui-focus"
               aria-haspopup="dialog"
             >
               <SparkleIcon size={14} />
@@ -254,28 +259,42 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
           />
         </section>
 
-        <section className="relative overflow-hidden rounded-xl3 bg-gradient-to-br from-[#1B1624] via-[#2A1B2C] to-[#4A1F38] p-6 text-white sm:p-8">
+        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#1B1624_0%,#2A1B2C_48%,#4A1F38_100%)] p-6 text-white shadow-[var(--sh-2)] sm:p-9">
           <div
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/30 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand/30 blur-3xl"
             aria-hidden
           />
-          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-md">
+          <div
+            className="pointer-events-none absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-[#FF5C9D]/15 blur-3xl"
+            aria-hidden
+          />
+          <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="max-w-lg">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/25 px-2.5 py-1 text-[12px] font-bold text-[#FFB0CE]">
-                <StoreIcon size={13} /> 사장님을 위한 이곳저곳
+                <StoreIcon size={13} /> 12월 프리런칭 · 사장님 무료 입점
               </span>
-              <h2 className="mt-3 text-xl font-extrabold leading-snug sm:text-2xl">
-                공간을 운영하고 계신가요?
+              <h2 className="mt-3 text-xl font-extrabold leading-snug sm:text-[26px]">
+                지금 등록하면
                 <br />
-                예약·입금 관리를 한곳에서 받아 보세요
+                등록비·수수료 <span className="text-[#FF8FBB]">0원</span>
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-white/70 sm:text-sm">
-                공간 등록 3분이면 끝. 예약 승인·공실 관리·타임특가·전용 예약 링크까지 사장님 센터에서 한 번에.
+                공간 등록 3분. 예약 승인·공실 관리·타임특가·전용 예약 링크까지 사장님 센터에서 한 번에.
               </p>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                <Link href="/host" className="btn bg-brand text-white hover:bg-brand-dark sm:w-auto">
+              <ul className="mt-3.5 grid gap-1.5 text-[12.5px] font-semibold text-white/85 sm:grid-cols-2">
+                {["등록비 0원 · 수수료 0%", "예약·입금 확인 한곳에서", "전용 예약 링크·QR 무료", "지금부터 홈·검색 노출"].map(
+                  (item) => (
+                    <li key={item} className="flex items-center gap-1.5">
+                      <CheckIcon size={13} className="shrink-0 text-[#FF8FBB]" />
+                      {item}
+                    </li>
+                  )
+                )}
+              </ul>
+              <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                <Link href="/prelaunch" className="btn bg-brand text-white hover:bg-brand-dark sm:w-auto">
                   <SparkleIcon size={16} />
-                  사장님 센터 열기
+                  무료 입점 안내
                 </Link>
                 <Link
                   href="/auth?mode=signup&role=host"

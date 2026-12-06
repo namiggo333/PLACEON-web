@@ -254,7 +254,7 @@ export default function BookingsPage() {
                 <div className="flex flex-col gap-4 p-4 sm:flex-row">
                   <div className="h-28 w-full shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-36">
                     {space ? (
-                      <SpaceMedia space={space} showLabel={false} emojiSize="text-3xl" />
+                      <SpaceMedia space={space} size="xs" />
                     ) : (
                       <div className="grid h-full w-full place-items-center bg-ink-line/50 text-2xl">🏠</div>
                     )}

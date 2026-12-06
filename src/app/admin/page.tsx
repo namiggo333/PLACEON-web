@@ -19,7 +19,7 @@ import {
   TrashIcon,
   UsersIcon,
 } from "@/components/Icons";
-import { isAdminEmail } from "@/lib/admin";
+import { isAdminEmail, isTestAccount } from "@/lib/admin";
 import {
   APPROVAL_LABEL,
   APPROVAL_STYLE,
@@ -271,7 +271,7 @@ export default function AdminPage() {
     const profiles = data?.profiles ?? [];
     const hidden = spaces.filter((space) => space.hidden).length;
     const ad = spaces.filter((space) => space.featured).length;
-    const deal = spaces.filter((space) => space.timeDeal).length;
+    const deal = spaces.filter((space) => space.timeDeal && space.discountRate > 0).length;
     const pending = bookings.filter((booking) => booking.status === "pending").length;
     const confirmed = bookings.filter((booking) => booking.status === "confirmed").length;
     const cancelled = bookings.filter((booking) => booking.status === "cancelled").length;
@@ -953,7 +953,7 @@ export default function AdminPage() {
                 <article key={space.id} className="card p-3.5">
                   <div className="flex gap-3">
                     <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-ink-line">
-                      <SpaceMedia space={space} emojiSize="text-2xl" />
+                      <SpaceMedia space={space} size="xs" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1">
@@ -1422,6 +1422,14 @@ export default function AdminPage() {
                             {isAdminEmail(profile.email) && (
                               <span className="badge bg-brand-light text-brand-dark">ADMIN</span>
                             )}
+                            {isTestAccount(profile.email) && (
+                              <span
+                                className="badge bg-slate-100 text-slate-500"
+                                title="초기 세팅·테스트용 계정입니다"
+                              >
+                                테스트
+                              </span>
+                            )}
                             {profile.email}
                           </span>
                         </td>
@@ -1466,9 +1474,14 @@ export default function AdminPage() {
                         </p>
                         <p className="mt-0.5 truncate text-[12px] text-ink-soft">{profile.email}</p>
                       </div>
-                      {isAdminEmail(profile.email) && (
-                        <span className="badge shrink-0 bg-brand text-white">ADMIN</span>
-                      )}
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        {isAdminEmail(profile.email) && (
+                          <span className="badge bg-brand text-white">ADMIN</span>
+                        )}
+                        {isTestAccount(profile.email) && (
+                          <span className="badge bg-slate-100 text-slate-500">테스트</span>
+                        )}
+                      </div>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-mute">
                       <span>가입 {joinedAt(profile.createdAt)}</span>

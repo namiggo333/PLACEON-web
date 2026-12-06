@@ -3,22 +3,28 @@ import Link from "next/link";
 import { CATEGORY_MAP } from "@/lib/constants";
 import { cn, won } from "@/lib/format";
 import type { Space } from "@/lib/types";
-import { UsersIcon } from "./Icons";
+import { PhotoIcon, UsersIcon } from "./Icons";
 import { MascotAvatar } from "./Logo";
 
+export type CoverSize = "xs" | "sm" | "md" | "lg";
+
+/**
+ * 공간 사진. 사진이 없으면 카테고리 3D 클레이 일러스트 커버를 쓴다.
+ * — 마스코트와 같은 질감으로 만든 브랜드 일러스트(public/images/covers)라
+ *   사진이 빈 공간도 허전해 보이지 않고, 실제 사진은 사장님이 올리면 그대로 보인다.
+ */
 export function SpaceMedia({
   space,
   className,
-  showLabel = false,
-  emojiSize = "text-[42px]",
+  size = "sm",
 }: {
   space: Space;
   className?: string;
-  showLabel?: boolean;
-  emojiSize?: string;
+  size?: CoverSize;
 }) {
   const category = CATEGORY_MAP[space.category] ?? CATEGORY_MAP.party;
   const cover = space.imageUrls?.[0] ?? space.imageUrl;
+
   if (cover) {
     return (
       <span className={cn("relative block h-full w-full overflow-hidden", className)}>
@@ -26,47 +32,27 @@ export function SpaceMedia({
           src={cover}
           alt={space.name}
           fill
-          sizes="(max-width: 640px) 112px, (max-width: 1024px) 46vw, 300px"
-          className="object-cover"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 46vw, 380px"
+          className="object-cover transition duration-500 group-hover:scale-[1.04]"
         />
       </span>
     );
   }
+
   return (
-    <div
-      className={cn(
-        "relative h-full w-full overflow-hidden bg-gradient-to-br",
-        category.gradient,
-        className
-      )}
-    >
-      <div
-        className="absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 20% 15%, rgba(255,255,255,.75) 0, transparent 48%), radial-gradient(circle at 88% 4%, rgba(255,255,255,.45) 0, transparent 42%), radial-gradient(rgba(255,255,255,.5) 1px, transparent 1px)",
-          backgroundSize: "auto, auto, 16px 16px",
-        }}
+    <div className={cn("relative h-full w-full overflow-hidden bg-[#FBE7EE]", className)}>
+      <Image
+        src={`/images/covers/${category.key}.webp`}
+        alt={`${space.name} 카테고리 일러스트`}
+        fill
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 46vw, 380px"
+        className="object-cover object-[50%_52%] transition duration-500 group-hover:scale-[1.03]"
       />
-      {/* 사진이 없는 공간도 카드가 비어 보이지 않게 — 카테고리 아이콘을 배지처럼 가운데에 */}
-      <div className="absolute inset-0 grid place-items-center">
-        <span
-          className={cn(
-            "grid place-items-center rounded-2xl bg-white/70 shadow-sm ring-1 ring-white/80 backdrop-blur-sm",
-            emojiSize.includes("7xl")
-              ? "h-28 w-28 text-[56px] sm:h-36 sm:w-36 sm:text-[72px]"
-              : emojiSize.includes("sm:")
-                ? "h-12 w-12 text-[26px] sm:h-16 sm:w-16 sm:text-[38px]"
-                : "h-16 w-16 text-[34px]"
-          )}
-          aria-hidden
-        >
-          {category.emoji}
-        </span>
-      </div>
-      {showLabel && (
-        <span className="absolute bottom-3 left-3 rounded-md bg-white/85 px-2 py-0.5 text-[12px] font-bold text-ink">
-          {category.label}
+      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/15 via-transparent to-transparent" />
+      {size === "lg" && (
+        <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-[12px] font-bold text-ink-soft shadow-sm ring-1 ring-white/70 backdrop-blur">
+          <PhotoIcon size={13} />
+          사진 준비 중 · {category.label}
         </span>
       )}
     </div>
@@ -74,8 +60,8 @@ export function SpaceMedia({
 }
 
 /**
- * 카드에 붙는 상태 배지는 최대 2개. 우선순위는 `마감 > 타임특가`.
- * "AD"(상단 노출 광고)는 배지가 아니라 사진 위 작은 '광고' 라벨로 분리했다.
+ * 공간 카드 — 사진(또는 일러스트 커버) · 이름 · 메타 · 가격.
+ * 붙는 상태 배지는 최대 2개(마감 > 타임특가). '광고'는 사진 위 작은 라벨로 분리한다.
  */
 export function SpaceCard({
   space,
@@ -91,55 +77,65 @@ export function SpaceCard({
   const finalPrice = Math.round((space.pricePerHour * (100 - space.discountRate)) / 100);
   const category = CATEGORY_MAP[space.category] ?? CATEGORY_MAP.party;
   const showDeal = discounted && space.timeDeal && !soldOut;
-  const closed = soldOut;
 
   return (
     <Link
       href={`/spaces/${space.id}`}
       className={cn(
-        "group card flex overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-float sm:block",
+        "group relative flex overflow-hidden rounded-[22px] border border-[#F2EAEF] bg-white shadow-[var(--sh-1)] transition duration-300 hover:-translate-y-[3px] hover:border-brand/25 hover:shadow-[var(--sh-2)] sm:block",
         className
       )}
     >
-      <div className="relative h-[124px] w-[112px] shrink-0 overflow-hidden sm:h-auto sm:w-full sm:aspect-[3/2]">
-        <SpaceMedia space={space} emojiSize="text-2xl sm:text-[42px]" />
+      <div className="relative h-[132px] w-[118px] shrink-0 overflow-hidden sm:aspect-[16/10] sm:h-auto sm:w-full sm:border-b sm:border-[#F2EAEF]">
+        <SpaceMedia space={space} />
 
         {space.featured && (
-          <span className="absolute left-2.5 top-2.5 rounded-md bg-ink/80 px-1.5 py-0.5 text-[12px] font-bold leading-4 text-white backdrop-blur">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-ink/70 px-2 py-[3px] text-[11px] font-bold leading-4 text-white backdrop-blur-sm">
             광고
           </span>
         )}
 
-        {(closed || showDeal) && (
+        {(soldOut || showDeal) && (
           <div className="absolute bottom-2.5 left-2.5 flex flex-wrap gap-1">
-            {closed && <span className="ui-badge ui-badge--closed">마감</span>}
-            {showDeal && (
-              <span className="ui-badge ui-badge--deal">타임특가</span>
-            )}
+            {soldOut && <span className="ui-badge ui-badge--closed">오늘 마감</span>}
+            {showDeal && <span className="ui-badge ui-badge--deal">타임특가</span>}
           </div>
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 p-3 sm:p-3.5">
-        <p className="truncate text-[12px] font-medium text-ink-mute">
-          {space.region} {space.district} · {category.label}
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3.5 sm:justify-start sm:p-4">
+        <p className="flex items-center gap-1 truncate text-[12px] font-semibold text-ink-mute">
+          <span className="truncate">
+            {space.region} {space.district}
+          </span>
+          <span className="h-[3px] w-[3px] shrink-0 rounded-full bg-ink-faint" aria-hidden />
+          <span className="shrink-0 font-bold text-[#8A5C74]">{category.label}</span>
         </p>
-        <h3 className="truncate text-[15px] font-bold text-ink transition group-hover:text-brand-dark sm:text-[16px]">
+
+        <h3 className="truncate text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink transition group-hover:text-brand-deep sm:text-[17px]">
           {space.name}
         </h3>
+
         <p className="inline-flex items-center gap-1 text-[12px] text-ink-soft">
-          <UsersIcon size={12} className="text-ink-mute" />
+          <UsersIcon size={12} className="text-ink-faint" />
           최대 {space.capacity}명
-          {closed ? <span className="text-ink-mute"> · 오늘 마감</span> : null}
+          {soldOut ? <span className="text-ink-mute"> · 오늘 마감</span> : null}
         </p>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+
+        <div className="mt-auto flex min-h-[30px] items-end justify-between gap-2 pt-2 sm:mt-2.5">
+          <div className="flex flex-wrap items-baseline gap-x-1.5">
+            <span className="ui-price-main text-[19px]">{won(finalPrice)}</span>
+            <span className="text-[12px] font-semibold text-ink-mute">/시간</span>
+            {discounted && (
+              <span className="hidden text-[12px] text-ink-faint line-through sm:inline">
+                {won(space.pricePerHour)}
+              </span>
+            )}
+          </div>
           {discounted && (
-            <span className="text-[13px] font-extrabold text-brand-strong">{space.discountRate}%</span>
-          )}
-          <span className="ui-price-main text-ink">{won(finalPrice)}</span>
-          <span className="text-[12px] font-medium text-ink-mute">/시간</span>
-          {discounted && (
-            <span className="ui-price-orig ml-auto hidden sm:inline">{won(space.pricePerHour)}</span>
+            <span className="shrink-0 rounded-lg bg-brand-light px-1.5 py-[3px] text-[12px] font-extrabold leading-4 text-brand-strong">
+              {space.discountRate}%
+            </span>
           )}
         </div>
       </div>
@@ -162,10 +158,10 @@ export function SpaceGrid({
 }) {
   if (!spaces.length) {
     return (
-      <div className="card flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
+      <div className="ui-cardx flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
         <MascotAvatar size={76} className="animate-floaty" />
         <p className="mt-1 text-sm font-bold text-ink">{emptyTitle}</p>
-        <p className="text-xs text-ink-mute">{emptyHint}</p>
+        <p className="max-w-xs text-xs leading-relaxed text-ink-mute">{emptyHint}</p>
         {onReset && (
           <button type="button" onClick={onReset} className="btn-ghost btn-sm mt-2">
             필터 초기화

@@ -48,14 +48,10 @@ function PhotoGallery({ space }: { space: Space }) {
             className="object-cover"
           />
         ) : (
-          <SpaceMedia space={space} emojiSize="text-7xl" />
+          <SpaceMedia space={space} size="lg" />
         )}
 
-        {photos.length === 0 && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-2.5 py-1 text-[12px] font-bold text-ink-soft backdrop-blur">
-            사장님이 공간 사진을 준비하고 있어요
-          </span>
-        )}
+
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/25 to-transparent" />
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
           <span className="badge bg-white/90 text-brand-deep backdrop-blur">
@@ -467,7 +463,7 @@ export default function PayView() {
               id="booking"
               ref={formRef}
               onSubmit={submit}
-              className="scroll-mt-20 rounded-xl2 border border-brand/10 bg-white p-4 shadow-float sm:p-5 lg:sticky lg:top-[76px]"
+              className="min-w-0 scroll-mt-20 rounded-xl2 border border-brand/10 bg-white p-4 shadow-float sm:p-5 lg:sticky lg:top-[76px]"
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-[19px] text-ink">예약하기</h2>

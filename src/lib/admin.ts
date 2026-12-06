@@ -15,3 +15,19 @@ export function isAdminEmail(email?: string | null): boolean {
   if (!normalized) return false;
   return ADMIN_EMAILS.some((admin) => admin === normalized);
 }
+
+/**
+ * 초기 세팅·사진 테스트 때 만든 계정을 구분하는 표시.
+ * — 실제 회원과 섞여 보이지 않게 /admin 회원 목록에 '테스트' 라벨을 붙인다.
+ *   (계정 자체를 지우는 일은 하지 않는다. 정리는 기남 님이 확인 후 직접.)
+ */
+export function isTestAccount(email?: string | null): boolean {
+  const normalized = (email ?? "").trim().toLowerCase();
+  if (!normalized) return false;
+  return (
+    /^phototest@/.test(normalized) ||
+    /^guest@placeon\.kr$/.test(normalized) ||
+    /^host@placeon\.kr$/.test(normalized) ||
+    /^hello@placeon\.kr$/.test(normalized)
+  );
+}
