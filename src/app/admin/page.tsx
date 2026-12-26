@@ -788,7 +788,7 @@ export default function AdminPage() {
 
   return (
     <div className="container-page py-6 sm:py-10">
-      <section className="overflow-hidden rounded-xl2 bg-gradient-to-br from-[#1B1624] via-[#2A1B2C] to-[#5A1B3A] p-5 text-white sm:p-6">
+      <section className="overflow-hidden rounded-xl2 bg-gradient-to-br from-[#2A1F1A] via-[#3A2A20] to-[#4A3024] p-5 text-white sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-bold tracking-wide">
@@ -1049,7 +1049,7 @@ export default function AdminPage() {
                           type="button"
                           disabled={busyId === space.id}
                           onClick={() => void reviewSpace(space, "approved")}
-                          className="rounded-lg bg-brand px-3 py-1.5 text-[12px] font-bold text-white hover:bg-brand-dark disabled:opacity-60"
+                          className="rounded-lg bg-brand-dark px-3 py-1.5 text-[12px] font-bold text-white hover:bg-brand-deep disabled:opacity-60"
                         >
                           승인
                         </button>
@@ -1591,7 +1591,7 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => (productFormOpen ? closeProductForm() : openProductForm())}
-                  className="inline-flex h-11 items-center gap-1 rounded-xl bg-brand px-4 text-[13px] font-bold text-white transition hover:bg-brand-dark"
+                  className="inline-flex h-11 items-center gap-1 rounded-xl bg-brand-dark px-4 text-[13px] font-bold text-white transition hover:bg-brand-deep"
                 >
                   <PlusIcon size={15} />
                   {productFormOpen ? "등록 닫기" : "새 상품 등록"}
@@ -1709,7 +1709,7 @@ export default function AdminPage() {
                       type="button"
                       disabled={productSaving}
                       onClick={() => void saveProduct()}
-                      className="h-11 flex-1 rounded-xl bg-brand text-[13px] font-bold text-white transition hover:bg-brand-dark disabled:opacity-60"
+                      className="h-11 flex-1 rounded-xl bg-brand-dark text-[13px] font-bold text-white transition hover:bg-brand-deep disabled:opacity-60"
                     >
                       {productSaving ? "저장 중…" : productEditing ? "수정 저장" : "상품 등록"}
                     </button>

@@ -16,7 +16,7 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 
 const SELECT_CLASS =
-  "h-11 w-full min-w-0 rounded-full border border-[#F2EAEF] bg-white pl-3.5 pr-1.5 text-[13px] font-bold text-ink shadow-[var(--sh-1)] transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 sm:w-auto sm:pr-3 sm:text-[13.5px]";
+  "h-11 w-full min-w-0 rounded-full border border-[#EFE6DC] bg-white pl-3.5 pr-1.5 text-[13px] font-bold text-ink shadow-[var(--sh-1)] transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 sm:w-auto sm:pr-3 sm:text-[13.5px]";
 
 function SearchContent() {
   const params = useSearchParams();
@@ -60,7 +60,7 @@ function SearchContent() {
 
       <form
         onSubmit={(event) => event.preventDefault()}
-        className="mt-5 flex items-center gap-2 rounded-[22px] border border-[#F2EAEF] bg-white p-2 shadow-[var(--sh-2)] ring-1 ring-brand/5 transition focus-within:border-brand/40 focus-within:ring-brand/15 sm:rounded-full"
+        className="mt-5 flex items-center gap-2 rounded-[22px] border border-[#EFE6DC] bg-white p-2 shadow-[var(--sh-2)] ring-1 ring-brand/5 transition focus-within:border-brand/40 focus-within:ring-brand/15 sm:rounded-full"
       >
         <SearchIcon size={19} className="ml-2 shrink-0 text-brand-dark" />
         <input
@@ -86,7 +86,7 @@ function SearchContent() {
       </div>
 
       {/* 스크롤해도 필터가 따라오도록 상단 고정 (모바일 390px에서도 4칸이 한 줄에 들어간다) */}
-      <div className="sticky top-14 z-20 -mx-4 mt-4 border-y border-[#F2EAEF] bg-[#FFFCFD]/95 px-4 py-2.5 backdrop-blur md:top-16">
+      <div className="sticky top-14 z-20 -mx-4 mt-4 border-y border-[#EFE6DC] bg-[#FBF7F2]/95 px-4 py-2.5 backdrop-blur md:top-16">
         <div className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-2">
           <select
             value={region}

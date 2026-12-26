@@ -64,7 +64,7 @@ export default async function AreasIndexPage() {
           <Link
             key={category.key}
             href={`/search?category=${category.key}`}
-            className="rounded-full border border-[#F2EAEF] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/40 hover:text-brand-dark"
+            className="rounded-full border border-[#EFE6DC] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/40 hover:text-brand-dark"
           >
             {category.emoji} {category.label}
           </Link>

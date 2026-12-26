@@ -72,7 +72,7 @@ export default async function RegionLandingPage({ params }: { params: Promise<Pa
             <Link
               key={category.key}
               href={`/areas/${regionSlug(region)}/${category.key}`}
-              className="rounded-full border border-[#F2EAEF] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/40 hover:text-brand-dark"
+              className="rounded-full border border-[#EFE6DC] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/40 hover:text-brand-dark"
             >
               {category.emoji} {region} {category.label} {counts.get(category.key)}
             </Link>

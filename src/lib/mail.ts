@@ -112,7 +112,7 @@ function buildContent(kind: BookingNoticeKind, booking: BookingRow, actor?: stri
       subject: `[이곳저곳] 새 예약 접수 · ${booking.space_name} ${formatSlot(booking.date, booking.start_time)}`,
       headline: "새 예약이 접수됐어요",
       intro: "입금이 확인되면 [입금 확인(확정)]을 눌러 주세요. 15분 안에 확인하지 않으면 예약이 자동으로 풀려 다른 손님이 예약할 수 있어요.",
-      accent: "#FF2E7E",
+      accent: "#5C3D2E",
       rows: [
         ...baseRows.slice(0, 5),
         { label: "입금 계좌", value: accountLine(booking) },
@@ -160,10 +160,10 @@ function renderHtml(content: MailContent, booking: BookingRow): string {
     .map(
       (row) => `
         <tr>
-          <td style="padding:10px 0;border-bottom:1px solid #F1E6EC;color:#8A7C86;font-size:13px;width:96px;vertical-align:top;">${escapeHtml(
+          <td style="padding:10px 0;border-bottom:1px solid #EFE6DC;color:#806C60;font-size:13px;width:96px;vertical-align:top;">${escapeHtml(
             row.label
           )}</td>
-          <td style="padding:10px 0;border-bottom:1px solid #F1E6EC;color:#1B1624;font-size:13px;font-weight:600;text-align:right;">${escapeHtml(
+          <td style="padding:10px 0;border-bottom:1px solid #EFE6DC;color:#2A1F1A;font-size:13px;font-weight:600;text-align:right;">${escapeHtml(
             row.value
           )}</td>
         </tr>`
@@ -173,8 +173,8 @@ function renderHtml(content: MailContent, booking: BookingRow): string {
   return `<!doctype html>
 <html lang="ko">
   <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
-  <body style="margin:0;padding:24px 12px;background:#FDF2F8;font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,'Segoe UI',sans-serif;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(27,22,36,0.06);">
+  <body style="margin:0;padding:24px 12px;background:#FBF7F2;font-family:'Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,'Segoe UI',sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px rgba(42,31,26,0.06);">
       <tr>
         <td style="background:${content.accent};padding:22px 24px;color:#ffffff;">
           <div style="font-size:12px;letter-spacing:0.08em;opacity:0.9;">이곳저곳 · 예약 알림</div>
@@ -183,19 +183,19 @@ function renderHtml(content: MailContent, booking: BookingRow): string {
       </tr>
       <tr>
         <td style="padding:22px 24px 8px;">
-          <p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#4A3F47;">${escapeHtml(content.intro)}</p>
+          <p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#6E5A4F;">${escapeHtml(content.intro)}</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
-          <p style="margin:14px 0 0;font-size:11px;line-height:1.6;color:#9B8E96;">${escapeHtml(content.footnote)}</p>
+          <p style="margin:14px 0 0;font-size:11px;line-height:1.6;color:#8A766A;">${escapeHtml(content.footnote)}</p>
         </td>
       </tr>
       <tr>
         <td style="padding:18px 24px 26px;">
-          <a href="${HOST_PAGE_URL}" style="display:inline-block;background:#FF2E7E;color:#ffffff;text-decoration:none;font-size:13px;font-weight:800;padding:12px 20px;border-radius:12px;">사장님 센터에서 확인하기</a>
-          <p style="margin:12px 0 0;font-size:11px;color:#9B8E96;">${HOST_PAGE_URL}</p>
+          <a href="${HOST_PAGE_URL}" style="display:inline-block;background:#5C3D2E;color:#ffffff;text-decoration:none;font-size:13px;font-weight:800;padding:12px 20px;border-radius:12px;">사장님 센터에서 확인하기</a>
+          <p style="margin:12px 0 0;font-size:11px;color:#8A766A;">${HOST_PAGE_URL}</p>
         </td>
       </tr>
       <tr>
-        <td style="padding:14px 24px;background:#FFF7FA;color:#A899A1;font-size:10px;line-height:1.6;">
+        <td style="padding:14px 24px;background:#F4ECE6;color:#A6958A;font-size:10px;line-height:1.6;">
           이곳저곳 · 공간대여 예약 플랫폼 · 예약번호 ${booking.id.replace(/-/g, "").slice(0, 8).toUpperCase()}<br/>
           이 메일은 예약 알림을 켜 둔 공간의 사장님께 자동으로 발송됩니다.
         </td>

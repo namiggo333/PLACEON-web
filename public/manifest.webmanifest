@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
-  "background_color": "#FFF0F6",
-  "theme_color": "#FF2E7E",
+  "background_color": "#FBF7F2",
+  "theme_color": "#5C3D2E",
   "categories": ["travel", "business", "lifestyle"],
   "prefer_related_applications": false,
   "icons": [

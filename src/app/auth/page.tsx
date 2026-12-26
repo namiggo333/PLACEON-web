@@ -67,7 +67,7 @@ function AuthContent() {
   return (
     <div className="container-page py-8 sm:py-14">
       <div className="mx-auto grid max-w-4xl overflow-hidden rounded-xl2 border border-ink-line bg-white shadow-card lg:grid-cols-[1fr_1.05fr]">
-        <div className="hidden flex-col justify-between bg-gradient-to-br from-brand via-brand to-brand-dark p-8 text-white lg:flex">
+        <div className="hidden flex-col justify-between bg-gradient-to-br from-brand-dark via-brand-dark to-brand-deep p-8 text-white lg:flex">
           <div>
             <div className="flex items-center gap-2">
               <span className="grid h-10 w-10 place-items-center rounded-2xl bg-white shadow-sm">

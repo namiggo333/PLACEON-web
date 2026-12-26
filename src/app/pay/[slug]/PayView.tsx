@@ -192,7 +192,7 @@ export default function PayView() {
 
   if (!space) {
     return (
-      <div className="min-h-dvh bg-gradient-to-b from-brand-light via-[#FFF8FB] to-white px-4 py-16">
+      <div className="min-h-dvh bg-gradient-to-b from-brand-light via-[#FBF7F2] to-white px-4 py-16">
         <div className="mx-auto max-w-md rounded-xl3 bg-white p-8 text-center shadow-float">
           <MascotAvatar size={80} className="mx-auto" />
           <h1 className="mt-3 text-[20px] text-ink">링크를 찾을 수 없어요</h1>
@@ -245,7 +245,7 @@ export default function PayView() {
   }
 
   return (
-    <div className="min-h-dvh bg-[linear-gradient(180deg,#FFF0F6_0%,#FFF7FB_38%,#FFFFFF_78%)]">
+    <div className="min-h-dvh bg-[linear-gradient(180deg,#FDF3EA_0%,#FBF7F2_38%,#FFFFFF_78%)]">
       {/* 상단 바 — 전용 예약 페이지임을 한눈에 */}
       <header className="sticky top-0 z-40 border-b border-brand/10 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4">
@@ -283,7 +283,7 @@ export default function PayView() {
               </p>
             </div>
 
-            <dl className="mt-5 space-y-2 rounded-2xl bg-[#FFF8FB] p-4 text-xs ring-1 ring-ink-line">
+            <dl className="mt-5 space-y-2 rounded-2xl bg-[#FBF7F2] p-4 text-xs ring-1 ring-ink-line">
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-mute">공간</dt>
                 <dd className="text-right font-bold text-ink">{done.spaceName}</dd>
@@ -315,7 +315,7 @@ export default function PayView() {
             <DepositGuide booking={done} className="mt-3" />
 
             {done.accessToken && (
-              <div className="mt-3 rounded-2xl border border-ink-line bg-[#FFF8FB] p-3 text-[12px] leading-relaxed text-ink-soft">
+              <div className="mt-3 rounded-2xl border border-ink-line bg-[#FBF7F2] p-3 text-[12px] leading-relaxed text-ink-soft">
                 <p className="font-bold text-ink">비로그인 예약 확인 링크</p>
                 <p className="mt-1 break-all">
                   {origin}/bookings?booking={done.id}&amp;token={done.accessToken}
@@ -387,7 +387,7 @@ export default function PayView() {
                   {place || "위치는 사장님께 문의해 주세요"}
                 </a>
 
-                <div className="mt-3 flex flex-wrap items-end gap-x-2 gap-y-1 rounded-2xl bg-[#FFF8FB] px-3.5 py-3 ring-1 ring-ink-line">
+                <div className="mt-3 flex flex-wrap items-end gap-x-2 gap-y-1 rounded-2xl bg-[#FBF7F2] px-3.5 py-3 ring-1 ring-ink-line">
                   {space.discountRate > 0 && (
                     <span className="text-[15px] font-extrabold text-brand-dark">{space.discountRate}%</span>
                   )}
@@ -439,7 +439,7 @@ export default function PayView() {
                 <h2 className="text-[17px] font-bold text-ink">이렇게 예약해요</h2>
                 <ol className="mt-2.5 grid gap-2 sm:grid-cols-3">
                   {STEPS.map((step, index) => (
-                    <li key={step.title} className="relative rounded-2xl bg-[#FFF8FB] px-3 py-2.5 ring-1 ring-ink-line">
+                    <li key={step.title} className="relative rounded-2xl bg-[#FBF7F2] px-3 py-2.5 ring-1 ring-ink-line">
                       <span className="text-[15px]" aria-hidden>
                         {step.emoji}
                       </span>
@@ -560,7 +560,7 @@ export default function PayView() {
                   />
                 </div>
 
-                <div className="rounded-2xl bg-[#FFF8FB] p-3 text-[13px] ring-1 ring-ink-line">
+                <div className="rounded-2xl bg-[#FBF7F2] p-3 text-[13px] ring-1 ring-ink-line">
                   <div className="flex justify-between text-ink-soft">
                     <span>
                       {won(space.pricePerHour)} × {hours}시간

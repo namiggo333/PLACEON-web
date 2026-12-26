@@ -82,14 +82,14 @@ const FAQ = [
 
 export default function PrelaunchPage() {
   return (
-    <div className="bg-[linear-gradient(180deg,#FFF2F8_0%,#FFFCFD_38%,#FFFFFF_100%)]">
+    <div className="bg-[linear-gradient(180deg,#FDF3EA_0%,#FBF7F2_38%,#FBF7F2_100%)]">
       <section className="relative overflow-hidden">
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand/15 blur-3xl"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -left-28 top-52 h-72 w-72 rounded-full bg-[#FFD9E9]/70 blur-3xl"
+          className="pointer-events-none absolute -left-28 top-52 h-72 w-72 rounded-full bg-[#EFE4D6]/70 blur-3xl"
           aria-hidden
         />
         <div className="container-page relative pb-12 pt-10 sm:pb-16 sm:pt-16">
@@ -161,7 +161,7 @@ export default function PrelaunchPage() {
                     </div>
                     <span className="text-[15px] font-extrabold text-brand-deep">60,800원</span>
                   </div>
-                  <div className="flex items-center gap-3 rounded-2xl border border-[#F2EAEF] p-3.5">
+                  <div className="flex items-center gap-3 rounded-2xl border border-[#EFE6DC] p-3.5">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink-line/40 text-ink-soft">
                       <LinkIcon size={18} />
                     </span>
@@ -181,7 +181,7 @@ export default function PrelaunchPage() {
                     { label: "노출 중", value: "1곳" },
                     { label: "수수료", value: "0%" },
                   ].map((item) => (
-                    <div key={item.label} className="rounded-xl bg-[#FBFAFC] px-3 py-2.5 text-center">
+                    <div key={item.label} className="rounded-xl bg-[#FBF7F2] px-3 py-2.5 text-center">
                       <p className="text-[16px] font-extrabold text-ink">{item.value}</p>
                       <p className="mt-0.5 text-[11px] font-semibold text-ink-mute">{item.label}</p>
                     </div>
@@ -251,10 +251,10 @@ export default function PrelaunchPage() {
           </ol>
         </section>
 
-        <section className="overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#1B1624_0%,#2A1B2C_50%,#4A1F38_100%)] p-6 text-white sm:p-9">
+        <section className="overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#2A1F1A_0%,#3A2A20_50%,#4A3024_100%)] p-6 text-white sm:p-9">
           <div className="grid gap-6 sm:grid-cols-[1.2fr_0.8fr] sm:items-center">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/25 px-2.5 py-1 text-[12px] font-bold text-[#FFB0CE]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/25 px-2.5 py-1 text-[12px] font-bold text-[#F8C9A6]">
                 <StoreIcon size={13} /> 이곳저곳 파트너스
               </span>
               <h2 className="mt-3 text-xl font-extrabold leading-snug sm:text-[26px]">
@@ -283,15 +283,15 @@ export default function PrelaunchPage() {
               <p className="text-[12px] font-bold text-white/60">사전 입점 안내</p>
               <ul className="mt-2 space-y-2 text-[12.5px] leading-relaxed text-white/85">
                 <li className="flex gap-2">
-                  <CheckIcon size={14} className="mt-0.5 shrink-0 text-[#FF8FBB]" />
+                  <CheckIcon size={14} className="mt-0.5 shrink-0 text-[#F2A56F]" />
                   공간 여러 개도 무료로 등록
                 </li>
                 <li className="flex gap-2">
-                  <CheckIcon size={14} className="mt-0.5 shrink-0 text-[#FF8FBB]" />
+                  <CheckIcon size={14} className="mt-0.5 shrink-0 text-[#F2A56F]" />
                   사진·소개는 나중에 수정 가능
                 </li>
                 <li className="flex gap-2">
-                  <CheckIcon size={14} className="mt-0.5 shrink-0 text-[#FF8FBB]" />
+                  <CheckIcon size={14} className="mt-0.5 shrink-0 text-[#F2A56F]" />
                   예약·입금 관리는 사장님 센터에서
                 </li>
               </ul>
@@ -337,7 +337,7 @@ export default function PrelaunchPage() {
           </a>
         </section>
 
-        <p className="rounded-2xl bg-[#FBFAFC] px-4 py-3.5 text-[12px] leading-relaxed text-ink-mute">
+        <p className="rounded-2xl bg-[#FBF7F2] px-4 py-3.5 text-[12px] leading-relaxed text-ink-mute">
           이곳저곳은 현재 <b className="text-ink-soft">통신판매업 등록 전 사전 입점 기간</b>입니다. 카드 결제는 정식
           오픈 후 열리며, 그전까지는 예약 요청 → 사장님 계좌 입금 확인 방식으로 운영됩니다. 요금·수수료 정책은 정식
           오픈 전에 다시 안내드립니다.

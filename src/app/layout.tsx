@@ -64,7 +64,7 @@ export const viewport: Viewport = {
   // 접근성(WCAG 1.4.4)에도 어긋나므로 해제한다. (iOS 입력창 자동 확대는
   // globals.css 의 input/select/textarea 16px 로 이미 막혀 있다)
   viewportFit: "cover",
-  themeColor: "#FF2E7E",
+  themeColor: "#5C3D2E",
 };
 
 export default function RootLayout({
@@ -82,7 +82,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
       </head>
-      <body className="min-h-dvh bg-white font-sans text-ink">
+      <body className="min-h-dvh bg-[#FBF7F2] font-sans text-ink">
         <AppProvider>
           <Chrome>{children}</Chrome>
         </AppProvider>

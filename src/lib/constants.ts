@@ -83,8 +83,8 @@ export const ALL_CATEGORY_STYLE = {
   key: "all" as const,
   label: "전체",
   emoji: "✨",
-  pastel: "bg-[#FFE4EF]",
-  tone: "text-[#FF2E7E]",
+  pastel: "bg-[#F4ECE6]",
+  tone: "text-[#5C3D2E]",
 };
 
 export const REGIONS = [

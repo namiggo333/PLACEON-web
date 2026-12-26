@@ -7,10 +7,10 @@ import { cn, formatDate, timeRange } from "@/lib/format";
 import { SITE_HOST } from "@/lib/site-url";
 import type { Booking, Space } from "@/lib/types";
 
-const BRAND = "#FF2E7E";
-const INK = "#1B1624";
-const INK_MUTE = "#8E8798";
-const LINE = "#F1E4EC";
+const BRAND = "#E07A3F";
+const INK = "#2A1F1A";
+const INK_MUTE = "#806C60";
+const LINE = "#EFE6DC";
 
 /** 초대 문구 — 카톡·인스타 DM에 바로 붙여 넣을 수 있는 텍스트 */
 export function inviteMessage(booking: Booking, space?: Space | null): string {
@@ -119,16 +119,16 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
 
   // 배경
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#FFF0F6");
-  bg.addColorStop(0.55, "#FFE9F1");
-  bg.addColorStop(1, "#FFDCEA");
+  bg.addColorStop(0, "#FDF3EA");
+  bg.addColorStop(0.55, "#F7EFE6");
+  bg.addColorStop(1, "#E9DCCB");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   const blobs: [number, number, number, string][] = [
     [110, 130, 180, "rgba(255,255,255,0.7)"],
-    [970, 250, 150, "rgba(255,46,126,0.10)"],
-    [80, 1190, 160, "rgba(255,46,126,0.08)"],
+    [970, 250, 150, "rgba(224,122,63,0.12)"],
+    [80, 1190, 160, "rgba(224,122,63,0.10)"],
     [1010, 1130, 210, "rgba(255,255,255,0.55)"],
   ];
   for (const [x, y, r, color] of blobs) {
@@ -137,10 +137,10 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
   }
-  sparkle(ctx, 170, 270, 24, "rgba(255,46,126,0.5)");
-  sparkle(ctx, 912, 196, 17, "rgba(255,46,126,0.42)");
-  sparkle(ctx, 946, 1206, 21, "rgba(255,46,126,0.32)");
-  sparkle(ctx, 132, 1074, 14, "rgba(255,46,126,0.32)");
+  sparkle(ctx, 170, 270, 24, "rgba(224,122,63,0.55)");
+  sparkle(ctx, 912, 196, 17, "rgba(224,122,63,0.48)");
+  sparkle(ctx, 946, 1206, 21, "rgba(224,122,63,0.36)");
+  sparkle(ctx, 132, 1074, 14, "rgba(224,122,63,0.36)");
 
   // 초대장 카드
   const cardX = 56;
@@ -148,7 +148,7 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   const cardW = W - cardX * 2;
   const cardH = 1194;
   ctx.save();
-  ctx.shadowColor = "rgba(184,13,84,0.18)";
+  ctx.shadowColor = "rgba(92,61,46,0.18)";
   ctx.shadowBlur = 46;
   ctx.shadowOffsetY = 18;
   roundRect(ctx, cardX, cardY, cardW, cardH, 74);
@@ -156,13 +156,13 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   ctx.fill();
   ctx.restore();
 
-  // 카드 상단 연분홍 헤더 (물결 경계)
+  // 카드 상단 연베이지 헤더 (물결 경계)
   ctx.save();
   roundRect(ctx, cardX, cardY, cardW, cardH, 74);
   ctx.clip();
   const headGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + 440);
-  headGrad.addColorStop(0, "#FFF4F9");
-  headGrad.addColorStop(1, "#FFDEEB");
+  headGrad.addColorStop(0, "#FDF6EF");
+  headGrad.addColorStop(1, "#EFE4D6");
   ctx.fillStyle = headGrad;
   ctx.fillRect(cardX, cardY, cardW, 450);
   ctx.beginPath();
@@ -184,7 +184,7 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   const badgeW = ctx.measureText(badgeLabel).width + 108;
   const badgeX = (W - badgeW) / 2;
   roundRect(ctx, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
-  ctx.fillStyle = "#FFE4EF";
+  ctx.fillStyle = "#FDF1E8";
   ctx.fill();
   heart(ctx, badgeX + 42, badgeY + badgeH / 2, 13, BRAND);
   ctx.fillStyle = BRAND;
@@ -210,7 +210,7 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
     const size = mcR * 2;
     ctx.drawImage(mascot, mcX - mcR, mcY - mcR, size, size);
   } else {
-    ctx.fillStyle = "#FFE4EF";
+    ctx.fillStyle = "#FDF1E8";
     ctx.fillRect(mcX - mcR, mcY - mcR, mcR * 2, mcR * 2);
   }
   ctx.restore();
@@ -260,7 +260,7 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   const panelH = rowH * rows.length + 44;
   ctx.save();
   roundRect(ctx, panelX, panelY, panelW, panelH, 40);
-  ctx.fillStyle = "#FFF8FB";
+  ctx.fillStyle = "#FBF7F2";
   ctx.fill();
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 2;
@@ -283,7 +283,7 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
 
     if (i < rows.length - 1) {
       ctx.save();
-      ctx.strokeStyle = "#F7E9F0";
+      ctx.strokeStyle = "#EFE6DC";
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 8]);
       ctx.beginPath();
@@ -350,7 +350,7 @@ function drawLogoMark(ctx: CanvasRenderingContext2D) {
   ctx.fill(pin);
   ctx.fillStyle = "#FFFFFF";
   ctx.fill(house);
-  ctx.fillStyle = "#F01D71";
+  ctx.fillStyle = "#5C3D2E";
   ctx.fill(door);
 }
 
@@ -510,13 +510,13 @@ export function InviteCardModal({
         {/* 초대장 카드 (화면용) */}
         <div
           ref={cardRef}
-          className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#FFF0F6] via-[#FFE9F1] to-[#FFDCEA] p-3.5 shadow-card ring-1 ring-white/70"
+          className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#FDF3EA] via-[#F7EFE6] to-[#E9DCCB] p-3.5 shadow-card ring-1 ring-white/70"
         >
           <span className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-white/60" aria-hidden />
           <span className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-brand/10" aria-hidden />
 
           <div className="relative flex flex-col items-center rounded-[20px] bg-white px-4 pb-4 pt-4 shadow-sm">
-            <span className="pointer-events-none absolute inset-x-0 top-0 h-24 rounded-t-[20px] bg-gradient-to-b from-[#FFF4F9] to-white" aria-hidden />
+            <span className="pointer-events-none absolute inset-x-0 top-0 h-24 rounded-t-[20px] bg-gradient-to-b from-[#FDF6EF] to-white" aria-hidden />
             <span className="relative inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-[12px] font-bold text-brand-dark">
               <span aria-hidden>💌</span> 모임 초대장
             </span>
@@ -529,7 +529,7 @@ export function InviteCardModal({
             <h3 className="relative mt-2.5 text-center text-[20px] leading-snug text-ink">{booking.spaceName}</h3>
             <p className="relative mt-1 text-[12px] font-bold text-ink-mute">이곳저곳에서 예약한 모임</p>
 
-            <dl className="relative mt-3 w-full space-y-1.5 rounded-2xl bg-[#FFF8FB] p-3 ring-1 ring-ink-line">
+            <dl className="relative mt-3 w-full space-y-1.5 rounded-2xl bg-[#FBF7F2] p-3 ring-1 ring-ink-line">
               {[
                 { icon: <CalendarIcon size={13} />, label: "날짜", value: formatDate(booking.date) },
                 { icon: <ClockIcon size={13} />, label: "시간", value: timeText },

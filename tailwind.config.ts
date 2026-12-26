@@ -6,33 +6,36 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#FF2E7E",
-          hot: "#F01D71",
-          dark: "#E01867",
-          deep: "#B80D54",
-          light: "#FFF0F6",
-          soft: "#FFE4EF",
-          glow: "#FF5C9D",
+          // A안(올-브라운 & 크림 + 테라코타 오렌지)
+          DEFAULT: "#E07A3F", // 테라코타 오렌지 포인트(배지·밑줄·아이콘)
+          hot: "#C4622A",
+          dark: "#5C3D2E", // 에스프레소 브라운(버튼·흰 배경 위 강조)
+          deep: "#4A3024",
+          light: "#F4ECE6",
+          soft: "#EFE4D6",
+          glow: "#F2A06A",
         },
+        caramel: "#B87B56",
+        terracotta: "#E07A3F",
         ink: {
-          DEFAULT: "#1B1624",
-          deep: "#14192D",
-          soft: "#4F4757",
-          // 캡션·메타 정보용(흰 배경 5.3:1) — 예전 #8E8798 은 faint 로 옮겼다
-          mute: "#6F6879",
-          // 글자에 쓰지 않는다. 아이콘·구분선·비활성 전용(3.5:1)
-          faint: "#8E8798",
-          line: "#F2ECF1",
+          DEFAULT: "#2A1F1A",
+          deep: "#241B16",
+          soft: "#6E5A4F",
+          // 캡션·메타 정보용(흰 배경 5.0:1)
+          mute: "#806C60",
+          // 글자에 쓰지 않는다. 아이콘·구분선·비활성 전용(2.9:1)
+          faint: "#A6958A",
+          line: "#EFE6DC",
         },
-        blush: "#FFD9E9",
-        cream: "#FFF0F6",
-        peach: "#FFE4EF",
+        blush: "#EFE4D6",
+        cream: "#FBF7F2",
+        peach: "#F3EBE1",
       },
       boxShadow: {
-        card: "0 2px 10px rgba(27, 22, 36, 0.06)",
-        pop: "0 16px 40px rgba(255, 46, 126, 0.22)",
-        float: "0 10px 30px rgba(184, 13, 84, 0.12)",
-        glowy: "0 0 0 6px rgba(255, 46, 126, 0.10)",
+        card: "0 2px 10px rgba(42, 31, 26, 0.06)",
+        pop: "0 16px 40px rgba(224, 122, 63, 0.24)",
+        float: "0 10px 30px rgba(92, 61, 46, 0.14)",
+        glowy: "0 0 0 6px rgba(224, 122, 63, 0.12)",
       },
       borderRadius: {
         xl2: "20px",

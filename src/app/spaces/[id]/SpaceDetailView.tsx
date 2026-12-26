@@ -238,7 +238,7 @@ export default function SpaceDetailView() {
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)] lg:items-start lg:gap-8">
         {/* ── 1. 사진 · 이름 · 가격 ─────────────────────────────── */}
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-          <div className="group overflow-hidden rounded-[26px] border border-[#F2EAEF] bg-white shadow-[var(--sh-2)]">
+          <div className="group overflow-hidden rounded-[26px] border border-[#EFE6DC] bg-white shadow-[var(--sh-2)]">
             <div className="aspect-[4/3] w-full">
               <SpaceMedia
                 space={
@@ -292,7 +292,7 @@ export default function SpaceDetailView() {
 
           <div className="mt-5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="ui-badge bg-white text-ink-soft ring-1 ring-[#F2EAEF]">
+              <span className="ui-badge bg-white text-ink-soft ring-1 ring-[#EFE6DC]">
                 {category.label}
               </span>
               {space.featured && <span className="ui-badge bg-ink/80 text-white">광고</span>}
@@ -576,7 +576,7 @@ export default function SpaceDetailView() {
               {space.amenities.map((amenity) => (
                 <span
                   key={amenity}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[#F2EAEF] bg-white px-2.5 py-1.5 text-[13px] font-semibold text-ink-soft shadow-[var(--sh-1)]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[#EFE6DC] bg-white px-2.5 py-1.5 text-[13px] font-semibold text-ink-soft shadow-[var(--sh-1)]"
                 >
                   <CheckIcon size={13} className="text-brand-dark" />
                   {amenity}
@@ -598,7 +598,7 @@ export default function SpaceDetailView() {
 
           <section className="mt-7 border-t border-ink-line pt-6">
             <h2 className="text-[18px] font-extrabold tracking-[-0.02em] text-ink sm:text-[20px]">호스트</h2>
-            <div className="mt-3 flex items-center justify-between rounded-[20px] border border-[#F2EAEF] bg-white p-4 shadow-[var(--sh-1)]">
+            <div className="mt-3 flex items-center justify-between rounded-[20px] border border-[#EFE6DC] bg-white p-4 shadow-[var(--sh-1)]">
               <div className="flex items-center gap-3">
                 <span className="grid h-11 w-11 place-items-center rounded-full bg-brand-light text-base font-extrabold text-brand-dark">
                   {space.hostName.slice(0, 1)}

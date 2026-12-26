@@ -669,7 +669,7 @@ export default function HostPage() {
       {tab === "dashboard" && (
         <div className="mt-5 space-y-5">
           {/* 12월 프리런칭 — 사장님 센터에서 바로 안내 링크를 돌릴 수 있게 */}
-          <section className="relative overflow-hidden rounded-[22px] border border-brand/15 bg-[linear-gradient(120deg,#FFF0F6_0%,#FFFFFF_62%,#FFF5F9_100%)] p-4">
+          <section className="relative overflow-hidden rounded-[22px] border border-brand/15 bg-[linear-gradient(120deg,#FDF3EA_0%,#FFFFFF_62%,#FBF7F2_100%)] p-4">
             <div className="flex flex-wrap items-center gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white text-base shadow-[var(--sh-1)]" aria-hidden>
                 🎁
@@ -938,7 +938,7 @@ export default function HostPage() {
 
           <Link
             href="/item#apply"
-            className="group flex items-center gap-3.5 rounded-xl2 border border-brand/20 bg-[linear-gradient(120deg,#FFF0F6_0%,#FFFFFF_70%)] px-4 py-3.5 transition hover:border-brand/40 hover:shadow-card"
+            className="group flex items-center gap-3.5 rounded-xl2 border border-brand/20 bg-[linear-gradient(120deg,#FDF3EA_0%,#FFFFFF_70%)] px-4 py-3.5 transition hover:border-brand/40 hover:shadow-card"
           >
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xl shadow-card" aria-hidden>
               🛍️
@@ -958,7 +958,7 @@ export default function HostPage() {
             </span>
           </Link>
 
-          <section className="relative overflow-hidden rounded-xl2 bg-gradient-to-br from-[#1B1624] via-[#2A1B2C] to-[#4A1F38] p-5 text-white">
+          <section className="relative overflow-hidden rounded-xl2 bg-gradient-to-br from-[#2A1F1A] via-[#3A2A20] to-[#4A3024] p-5 text-white">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="max-w-sm">
                 <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-bold">
@@ -1549,7 +1549,7 @@ export default function HostPage() {
             </div>
           </section>
 
-          <section className="rounded-xl2 bg-gradient-to-br from-brand to-brand-dark p-5 text-white">
+          <section className="rounded-xl2 bg-gradient-to-br from-brand-dark to-brand-deep p-5 text-white">
             <span className="badge bg-white/15 text-white">
               <SparkleIcon size={12} />
               자체 유입 손님 수수료 0%

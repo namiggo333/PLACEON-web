@@ -82,9 +82,9 @@ export default async function ItemPage() {
   return (
     <div>
       {/* ---------- 오픈 예고 히어로 ---------- */}
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFF0F6_0%,#FFF6FA_48%,#FFFCFE_82%,#FFFFFF_100%)]">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FDF3EA_0%,#FBF7F2_48%,#FBF7F2_82%,#FBF7F2_100%)]">
         <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-brand/15 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -left-24 top-44 h-72 w-72 rounded-full bg-[#FFD9E9]/70 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -left-24 top-44 h-72 w-72 rounded-full bg-[#EFE4D6]/70 blur-3xl" aria-hidden />
         <div className="container-page relative pb-10 pt-8 sm:pb-14 sm:pt-12">
           <nav className="flex items-center gap-1 text-[13px] font-semibold text-ink-mute" aria-label="현재 위치">
             <Link href="/" className="hover:text-brand-dark">홈</Link>
@@ -164,7 +164,7 @@ export default async function ItemPage() {
 
             <div className="relative mx-auto w-full max-w-[430px]">
               <div className="absolute -inset-4 rounded-[40px] bg-gradient-to-br from-brand/25 via-blush to-white blur-2xl" aria-hidden />
-              <div className="relative overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#FFE4EF_0%,#FFF0F6_60%,#FFFFFF_100%)] p-3 ring-1 ring-white/80 shadow-float">
+              <div className="relative overflow-hidden rounded-[32px] bg-[linear-gradient(160deg,#F3EBE1_0%,#FBF7F2_60%,#FFFFFF_100%)] p-3 ring-1 ring-white/80 shadow-float">
                 <div className="relative overflow-hidden rounded-[24px] bg-blush/70">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -337,7 +337,7 @@ export default async function ItemPage() {
           <h2 className="section-title text-ink">이렇게 준비해요</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {STEPS.map((step) => (
-              <article key={step.step} className="rounded-xl2 bg-[linear-gradient(160deg,#FFF6FA_0%,#FFFFFF_100%)] p-5 ring-1 ring-ink-line">
+              <article key={step.step} className="rounded-xl2 bg-[linear-gradient(160deg,#FBF7F2_0%,#FFFFFF_100%)] p-5 ring-1 ring-ink-line">
                 <span className="text-[12px] font-extrabold tracking-widest text-brand-dark">{step.step}</span>
                 <h3 className="mt-2 text-[15px] font-bold text-ink">{step.title}</h3>
                 <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{step.body}</p>
@@ -373,7 +373,7 @@ export default async function ItemPage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-5 hidden rounded-xl2 bg-[linear-gradient(150deg,#1B1624_0%,#3A1B30_100%)] p-4 text-white lg:block">
+              <div className="mt-5 hidden rounded-xl2 bg-[linear-gradient(150deg,#2A1F1A_0%,#3A2A20_100%)] p-4 text-white lg:block">
                 <p className="text-[13px] font-bold">사장님의 한 줄이 입고 목록이 됩니다</p>
                 <p className="mt-1 text-[12px] leading-relaxed text-white/75">
                   “빔프로젝터 2대”, “4인 테이블”, “스탠드 에어컨”처럼 편하게 적어 주세요.
@@ -404,7 +404,7 @@ export default async function ItemPage() {
         </section>
 
         {/* ---------- 마무리 CTA ---------- */}
-        <section className="overflow-hidden rounded-xl3 bg-[linear-gradient(135deg,#E01867_0%,#B80D54_100%)] px-5 py-8 text-center text-white sm:px-8 sm:py-10">
+        <section className="overflow-hidden rounded-xl3 bg-[linear-gradient(135deg,#5C3D2E_0%,#4A3024_100%)] px-5 py-8 text-center text-white sm:px-8 sm:py-10">
           <p className="text-[12px] font-extrabold tracking-widest text-white/70">IGOTJEOGOT ITEM</p>
           <h2 className="mt-2 text-xl font-extrabold leading-snug sm:text-2xl">
             사장님의 공간에 딱 맞는 장비,

@@ -1,9 +1,12 @@
 import { cn } from "@/lib/format";
 
-const PINK = "#FF2E7E";
-const PINK_HOT = "#F01D71";
-const PINK_DEEP = "#B80D54";
-const PINK_LIGHT = "#FF6FA5";
+// A안 팔레트 — 테라코타 오렌지 핀 + 에스프레소 브라운 하우스/워드마크 + 캐러멜 아치
+const ORANGE = "#E07A3F";
+const ORANGE_LIGHT = "#E8A074";
+const ORANGE_DEEP = "#C4622A";
+const ESPRESSO = "#5C3D2E";
+const CARAMEL = "#B87B56";
+const SAND = "#EFE4D6";
 
 export function LogoMark({
   size = 36,
@@ -26,11 +29,11 @@ export function LogoMark({
       aria-label={decorative ? undefined : "이곳저곳"}
       aria-hidden={decorative || undefined}
     >
-      {shadow && <ellipse cx="31" cy="60.6" rx="12.4" ry="2.5" fill="#FFD9E9" />}
+      {shadow && <ellipse cx="31" cy="60.6" rx="12.4" ry="2.5" fill={SAND} />}
       {/* 지도 핀 */}
       <path
         d="M32 4.2C19.9 4.2 10.1 14 10.1 26.1c0 6.7 3.4 13 8.5 18.7 4.6 5.1 9.8 8.9 12.7 11.1.4.3 1 .3 1.4 0 2.9-2.2 8.1-6 12.7-11.1 5.1-5.7 8.5-12 8.5-18.7C53.9 14 44.1 4.2 32 4.2Z"
-        fill={PINK}
+        fill={ORANGE}
       />
       {/* 아치문 화이트 하우스 */}
       <path
@@ -39,11 +42,11 @@ export function LogoMark({
       />
       <path
         d="M28.3 43.2v-6.1a3.7 3.7 0 0 1 7.4 0v6.1h-7.4Z"
-        fill={PINK_HOT}
+        fill={ESPRESSO}
       />
       {/* 스파클 2획 */}
-      <path d="M52.2 15.1 56.6 10.9" stroke={PINK_LIGHT} strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M55.6 22.8 60.6 20.4" stroke={PINK_LIGHT} strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M52.2 15.1 56.6 10.9" stroke={ORANGE_LIGHT} strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M55.6 22.8 60.6 20.4" stroke={ORANGE_LIGHT} strokeWidth="3.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -67,7 +70,7 @@ export function SloganUnderline({ className }: { className?: string }) {
   );
 }
 
-/** `이곳저곳` 글씨 위 핫핑크 포물선 아치 + 스파클 */
+/** `이곳저곳` 글씨 위 캐러멜 포물선 아치 + 스파클 */
 export function Wordmark({
   className,
   size = "md",
@@ -81,7 +84,7 @@ export function Wordmark({
       <svg
         viewBox="0 0 100 12"
         preserveAspectRatio="none"
-        className="absolute -top-[12px] left-[3%] h-[11px] w-[94%] text-brand"
+        className="absolute -top-[12px] left-[3%] h-[11px] w-[94%] text-caramel"
         aria-hidden
       >
         <path
@@ -93,7 +96,7 @@ export function Wordmark({
         />
       </svg>
       <span
-        className={cn("font-display leading-none tracking-[-0.005em] text-ink", textSize)}
+        className={cn("font-display leading-none tracking-[-0.005em] text-brand-dark", textSize)}
       >
         이곳저곳
       </span>
@@ -112,7 +115,7 @@ export function Slogan({ className, size = "sm" }: { className?: string; size?: 
     >
       <span className="whitespace-nowrap">찾고, 예약하고, 결제까지</span>
       <span className="text-ink-faint">—</span>
-      <span className="relative inline-block whitespace-nowrap font-bold text-brand-dark">
+      <span className="relative inline-block whitespace-nowrap font-bold text-brand-strong">
         한 번에!
         <SloganUnderline className="-bottom-[3px] text-brand" />
       </span>
@@ -167,4 +170,4 @@ export function MascotAvatar({
   );
 }
 
-export { PINK, PINK_DEEP };
+export { ORANGE, ORANGE_DEEP, ESPRESSO, CARAMEL };

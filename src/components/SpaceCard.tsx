@@ -40,7 +40,7 @@ export function SpaceMedia({
   }
 
   return (
-    <div className={cn("relative h-full w-full overflow-hidden bg-[#FBE7EE]", className)}>
+    <div className={cn("relative h-full w-full overflow-hidden bg-[#F3EBE1]", className)}>
       <Image
         src={`/images/covers/${category.key}.webp`}
         alt={`${space.name} 카테고리 일러스트`}
@@ -82,11 +82,11 @@ export function SpaceCard({
     <Link
       href={`/spaces/${space.id}`}
       className={cn(
-        "group relative flex overflow-hidden rounded-[22px] border border-[#F2EAEF] bg-white shadow-[var(--sh-1)] transition duration-300 hover:-translate-y-[3px] hover:border-brand/25 hover:shadow-[var(--sh-2)] sm:block",
+        "group relative flex overflow-hidden rounded-[22px] border border-[#EFE6DC] bg-white shadow-[var(--sh-1)] transition duration-300 hover:-translate-y-[3px] hover:border-brand/25 hover:shadow-[var(--sh-2)] sm:block",
         className
       )}
     >
-      <div className="relative h-[132px] w-[118px] shrink-0 overflow-hidden sm:aspect-[16/10] sm:h-auto sm:w-full sm:border-b sm:border-[#F2EAEF]">
+      <div className="relative h-[132px] w-[118px] shrink-0 overflow-hidden sm:aspect-[16/10] sm:h-auto sm:w-full sm:border-b sm:border-[#EFE6DC]">
         <SpaceMedia space={space} />
 
         {space.featured && (
@@ -109,7 +109,7 @@ export function SpaceCard({
             {space.region} {space.district}
           </span>
           <span className="h-[3px] w-[3px] shrink-0 rounded-full bg-ink-faint" aria-hidden />
-          <span className="shrink-0 font-bold text-[#8A5C74]">{category.label}</span>
+          <span className="shrink-0 font-bold text-[#6E5A4F]">{category.label}</span>
         </p>
 
         <h3 className="truncate text-[16px] font-extrabold leading-snug tracking-[-0.02em] text-ink transition group-hover:text-brand-deep sm:text-[17px]">

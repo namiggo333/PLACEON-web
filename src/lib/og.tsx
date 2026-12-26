@@ -178,11 +178,11 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
           background: "#FFFFFF",
           position: "relative",
           fontFamily: "NanumSquareRound",
-          color: "#1B1624",
+          color: "#2A1F1A",
         }}
       >
         {/* 브랜드 상단 띠 */}
-        <div style={{ width: "1200px", height: "10px", display: "flex", background: "#FF2E7E" }} />
+        <div style={{ width: "1200px", height: "10px", display: "flex", background: "#5C3D2E" }} />
 
         <div style={{ display: "flex", flex: 1, padding: "46px 56px 30px 56px" }}>
           {/* 왼쪽: 텍스트 */}
@@ -202,7 +202,7 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
                     display: "flex",
                     alignItems: "center",
                     gap: "8px",
-                    background: "#FF2E7E",
+                    background: "#5C3D2E",
                     color: "#FFFFFF",
                     borderRadius: "999px",
                     padding: "8px 18px",
@@ -217,8 +217,8 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    background: "#FFF0F6",
-                    color: "#E01B6B",
+                    background: "#FDF1E8",
+                    color: "#A84E12",
                     borderRadius: "999px",
                     padding: "8px 16px",
                     fontSize: "20px",
@@ -258,7 +258,7 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
                   marginTop: "16px",
                   fontSize: "28px",
                   fontWeight: 400,
-                  color: "#6B5F69",
+                  color: "#6E5A4F",
                   maxWidth: "640px",
                 }}
               >
@@ -268,19 +268,19 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
 
             <div style={{ display: "flex", flexDirection: "column" }}>
               {isDeal ? (
-                <div style={{ display: "flex", fontSize: "22px", fontWeight: 800, color: "#E01B6B" }}>
+                <div style={{ display: "flex", fontSize: "22px", fontWeight: 800, color: "#A84E12" }}>
                   타임특가 {input.space.discountRate}% 할인
                 </div>
               ) : null}
               <div style={{ display: "flex", alignItems: "baseline", marginTop: isDeal ? "6px" : "0px" }}>
-                <div style={{ display: "flex", fontSize: "52px", fontWeight: 800, color: "#FF2E7E" }}>
+                <div style={{ display: "flex", fontSize: "52px", fontWeight: 800, color: "#5C3D2E" }}>
                   {won(isDeal ? discounted : input.space.pricePerHour)}
                 </div>
-                <div style={{ display: "flex", marginLeft: "10px", fontSize: "24px", fontWeight: 400, color: "#8A7C86" }}>
+                <div style={{ display: "flex", marginLeft: "10px", fontSize: "24px", fontWeight: 400, color: "#806C60" }}>
                   / 시간
                 </div>
               </div>
-              <div style={{ display: "flex", marginTop: "8px", fontSize: "20px", color: "#A899A1" }}>
+              <div style={{ display: "flex", marginTop: "8px", fontSize: "20px", color: "#A6958A" }}>
                 {(isDeal ? `정가 ${won(input.space.pricePerHour)} · ` : "") +
                   (input.kind === "pay"
                     ? "로그인 없이 3초 예약 · 입금 안내까지 한 번에"
@@ -318,7 +318,7 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
             alignItems: "center",
             justifyContent: "space-between",
             padding: "18px 56px 26px 56px",
-            borderTop: "2px solid #F4E6EE",
+            borderTop: "2px solid #EFE6DC",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -330,7 +330,7 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
                 width: "44px",
                 height: "44px",
                 borderRadius: "999px",
-                background: "#FF2E7E",
+                background: "#E07A3F",
                 color: "#FFFFFF",
                 fontSize: "18px",
                 fontWeight: 800,
@@ -340,7 +340,7 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
             </div>
             <div style={{ display: "flex", fontSize: "22px", fontWeight: 800 }}>{SITE_HOST}</div>
           </div>
-          <div style={{ display: "flex", fontSize: "20px", color: "#A899A1" }}>
+          <div style={{ display: "flex", fontSize: "20px", color: "#A6958A" }}>
             카톡·인스타로 공유하면 사진과 가격이 그대로 보여요
           </div>
         </div>

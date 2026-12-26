@@ -10,7 +10,7 @@ function paintQr(
   url: string,
   options: { size: number; margin?: number; dark?: string; light?: string } = { size: 220 }
 ) {
-  const { size, margin = 4, dark = "#1B1624", light = "#FFFFFF" } = options;
+  const { size, margin = 4, dark = "#2A1F1A", light = "#FFFFFF" } = options;
   // URL 길이에 맞춰 버전을 자동 선택한다(오류정정 M).
   const qr = qrcode(0, "M");
   qr.addData(url);
@@ -53,19 +53,19 @@ function buildShareImage(url: string, spaceName: string) {
   ctx.fillRect(0, 0, SIZE, SIZE);
 
   // 상단 브랜드 띠
-  ctx.fillStyle = "#FFF0F6";
+  ctx.fillStyle = "#F4ECE6";
   ctx.fillRect(0, 0, SIZE, 150);
-  ctx.fillStyle = "#E01867";
+  ctx.fillStyle = "#5C3D2E";
   ctx.font = "700 44px Pretendard, Apple SD Gothic Neo, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("이곳저곳", SIZE / 2, 96);
 
   // 공간명
-  ctx.fillStyle = "#1B1624";
+  ctx.fillStyle = "#2A1F1A";
   ctx.font = "800 56px Pretendard, Apple SD Gothic Neo, sans-serif";
   const title = spaceName.length > 18 ? `${spaceName.slice(0, 18)}…` : spaceName;
   ctx.fillText(title, SIZE / 2, 250);
-  ctx.fillStyle = "#6F6879";
+  ctx.fillStyle = "#806C60";
   ctx.font = "500 32px Pretendard, Apple SD Gothic Neo, sans-serif";
   ctx.fillText("예약은 QR로", SIZE / 2, 306);
 
@@ -76,7 +76,7 @@ function buildShareImage(url: string, spaceName: string) {
   ctx.drawImage(qrCanvas, (SIZE - qrSize) / 2, 360, qrSize, qrSize);
 
   // 하단 링크
-  ctx.fillStyle = "#4F4757";
+  ctx.fillStyle = "#6E5A4F";
   ctx.font = "600 30px Pretendard, Apple SD Gothic Neo, sans-serif";
   const shortUrl = url.replace(/^https?:\/\//, "");
   ctx.fillText(shortUrl.length > 40 ? `${shortUrl.slice(0, 40)}…` : shortUrl, SIZE / 2, 1030);

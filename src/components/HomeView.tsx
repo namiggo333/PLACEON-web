@@ -75,13 +75,13 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FFF0F6_0%,#FFF7FA_42%,#FFFCFD_78%,#FFFFFF_100%)]">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#FDF3EA_0%,#FBF7F2_42%,#FBF7F2_78%,#FBF7F2_100%)]">
         <div
           className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-brand/15 blur-3xl"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute -left-24 top-44 h-72 w-72 rounded-full bg-[#FFD9E9]/70 blur-3xl"
+          className="pointer-events-none absolute -left-24 top-44 h-72 w-72 rounded-full bg-[#EFE4D6]/70 blur-3xl"
           aria-hidden
         />
         <div className="container-page relative pb-8 pt-5 sm:pb-12 sm:pt-8">
@@ -99,7 +99,7 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
                 <span className="block">
                   <span className="relative inline-block text-brand-dark">
                     지금 바로
-                    <SloganUnderline className="-bottom-1.5 text-brand-dark sm:-bottom-2" />
+                    <SloganUnderline className="-bottom-1.5 text-brand sm:-bottom-2" />
                   </span>{" "}
                   찾아보세요!
                 </span>
@@ -259,24 +259,24 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
           />
         </section>
 
-        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#1B1624_0%,#2A1B2C_48%,#4A1F38_100%)] p-6 text-white shadow-[var(--sh-2)] sm:p-9">
+        <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#2A1F1A_0%,#3A2A20_48%,#4A3024_100%)] p-6 text-white shadow-[var(--sh-2)] sm:p-9">
           <div
             className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand/30 blur-3xl"
             aria-hidden
           />
           <div
-            className="pointer-events-none absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-[#FF5C9D]/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-[#E07A3F]/20 blur-3xl"
             aria-hidden
           />
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-lg">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/25 px-2.5 py-1 text-[12px] font-bold text-[#FFB0CE]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand/25 px-2.5 py-1 text-[12px] font-bold text-[#F8C9A6]">
                 <StoreIcon size={13} /> 12월 프리런칭 · 사장님 무료 입점
               </span>
               <h2 className="mt-3 text-xl font-extrabold leading-snug sm:text-[26px]">
                 지금 등록하면
                 <br />
-                등록비·수수료 <span className="text-[#FF8FBB]">0원</span>
+                등록비·수수료 <span className="text-[#F2A56F]">0원</span>
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-white/70 sm:text-sm">
                 공간 등록 3분. 예약 승인·공실 관리·타임특가·전용 예약 링크까지 사장님 센터에서 한 번에.
@@ -285,7 +285,7 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
                 {["등록비 0원 · 수수료 0%", "예약·입금 확인 한곳에서", "전용 예약 링크·QR 무료", "지금부터 홈·검색 노출"].map(
                   (item) => (
                     <li key={item} className="flex items-center gap-1.5">
-                      <CheckIcon size={13} className="shrink-0 text-[#FF8FBB]" />
+                      <CheckIcon size={13} className="shrink-0 text-[#F2A56F]" />
                       {item}
                     </li>
                   )

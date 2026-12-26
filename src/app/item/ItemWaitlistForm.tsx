@@ -127,7 +127,7 @@ export function ItemWaitlistForm({ defaultSource = "item" }: { defaultSource?: "
   if (done) {
     return (
       <div className="card overflow-hidden">
-        <div className="bg-[linear-gradient(135deg,#FFF0F6_0%,#FFE4EF_100%)] px-5 py-8 text-center sm:px-8 sm:py-10">
+        <div className="bg-[linear-gradient(135deg,#FDF3EA_0%,#F3EBE1_100%)] px-5 py-8 text-center sm:px-8 sm:py-10">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-dark text-white shadow-pop">
             <CheckIcon size={26} />
           </span>
@@ -371,7 +371,7 @@ export function ItemWaitlistForm({ defaultSource = "item" }: { defaultSource?: "
           type="checkbox"
           checked={form.wantsNotice}
           onChange={(event) => setForm((prev) => ({ ...prev, wantsNotice: event.target.checked }))}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[#E01867]"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[#5C3D2E]"
         />
         <span className="text-[13px] font-semibold leading-relaxed text-ink-soft">
           <b className="text-brand-dark">오픈 알림</b>을 받을게요. 오픈 며칠 전, 가장 먼저 특가 소식을 보내 주세요.

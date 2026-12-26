@@ -41,21 +41,21 @@
   /* 로고·감성 포인트 전용 (제목·버튼에는 쓰지 않는다) */
   --font-display: "Jua", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
 
-  /* 텍스트 색 — 대비(흰 배경 기준) */
-  --ink: #1b1624; /* ≈17.7:1 제목·본문 */
-  --ink-soft: #4f4757; /* ≈8.9:1 보조 문장 */
-  --ink-mute: #6f6879; /* ≈5.3:1 캡션·메타·placeholder */
-  --ink-faint: #8e8798; /* ≈3.5:1 글자에 쓰지 않는다. 아이콘·구분선·비활성 전용 */
+  /* 텍스트 색 — 대비(흰 배경 기준) · A안 다크 초코/웜 브라운 */
+  --ink: #2a1f1a; /* ≈15.8:1 제목·본문 (다크 초코) */
+  --ink-soft: #6e5a4f; /* ≈6.5:1 보조 문장 */
+  --ink-mute: #806c60; /* ≈5.0:1 캡션·메타·placeholder */
+  --ink-faint: #a6958a; /* ≈2.9:1 글자에 쓰지 않는다. 아이콘·구분선·비활성 전용 */
 
-  /* 브랜드 핑크 */
-  --brand: #ff2e7e; /* 큰 면·일러스트·로고·큰 글씨 */
-  --brand-ink: #e01867; /* 흰 글자를 올리는 버튼·배지 배경 (≈4.7:1) */
-  --brand-strong: #c4105a; /* 눌림 상태·연핑크 배경 위 글자 (≈5.0:1) */
-  --brand-dark: #e01867;
-  --brand-deep: #b80d54;
-  --brand-light: #fff0f6;
-  --brand-soft: #ffe4ef;
-  --navy: #1b1624;
+  /* 브랜드 — A안(에스프레소 브라운 · 캐러멜 · 테라코타 오렌지) */
+  --brand: #e07a3f; /* 테라코타 오렌지 포인트(배지·밑줄·아이콘) */
+  --brand-ink: #5c3d2e; /* 흰 글자를 올리는 버튼·배지 배경 (에스프레소 브라운 ≈9.7:1) */
+  --brand-strong: #a84e12; /* 밑줄·눈썹·연한 틴트 배경 위 글자 (딥 테라코타 ≈5.6:1 / 틴트 위 ≈4.7:1) */
+  --brand-dark: #5c3d2e; /* 흰 배경 위 강조 글씨·활성 상태 (에스프레소 브라운) */
+  --brand-deep: #4a3024; /* 눌림 상태·가장 진한 브라운 */
+  --brand-light: #f4ece6; /* 프라이머리 연한 틴트 */
+  --brand-soft: #efe4d6; /* 샌드 베이지 틴트 */
+  --navy: #2a1f1a; /* 다크 초코 */
 
   /* 위계 스케일 — 모바일 */
   --fs-h1: 28px;
@@ -151,8 +151,8 @@ p {
 
 @layer base {
   ::selection {
-    background: #ffe4ef;
-    color: #b80d54;
+    background: #f4ece6;
+    color: #5c3d2e;
   }
 
   input,
@@ -193,7 +193,7 @@ p {
     line-height: 1.15;
   }
 
-  /* 흰 글자 대비를 위해 배경은 한 단계 진한 핑크(#E01867)를 쓴다 */
+  /* 흰 글자 대비를 위해 배경은 에스프레소 브라운(#5C3D2E)을 쓴다 */
   .btn-primary {
     @apply btn bg-brand-dark text-white shadow-sm hover:bg-brand-deep active:scale-[0.99];
   }

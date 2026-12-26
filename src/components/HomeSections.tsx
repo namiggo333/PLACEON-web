@@ -254,7 +254,7 @@ export function RegionShortcuts({ spaces }: { spaces: Space[] }) {
         <Link
           key={region}
           href={`/search?region=${encodeURIComponent(region)}`}
-          className="group flex shrink-0 items-center gap-1.5 rounded-full border border-[#F2EAEF] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/35 hover:text-brand-deep"
+          className="group flex shrink-0 items-center gap-1.5 rounded-full border border-[#EFE6DC] bg-white px-3.5 py-2 text-[13px] font-bold text-ink-soft shadow-[var(--sh-1)] transition hover:border-brand/35 hover:text-brand-deep"
         >
           <PinIcon size={13} className="text-ink-faint group-hover:text-brand" />
           {region}
@@ -286,7 +286,7 @@ export function TimeDealSection({ spaces }: { spaces: Space[] }) {
   if (!deals.length) return null;
 
   return (
-    <section className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#1B1624_0%,#2C1B2E_52%,#4A1F38_100%)] px-4 py-6 shadow-[var(--sh-2)] sm:px-6 sm:py-7">
+    <section className="relative overflow-hidden rounded-[24px] bg-[linear-gradient(135deg,#2A1F1A_0%,#3A2A20_52%,#4A3024_100%)] px-4 py-6 shadow-[var(--sh-2)] sm:px-6 sm:py-7">
       <span
         aria-hidden
         className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-brand/25 blur-3xl"
