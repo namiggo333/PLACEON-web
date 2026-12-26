@@ -49,7 +49,7 @@ export function MascotBanner({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/mascot-hero.webp"
-            alt="돋보기를 든 이곳저곳 마스코트"
+            alt="핑크 가방을 멘 이곳저곳 카피바라 마스코트"
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover object-[50%_18%]"
@@ -69,7 +69,7 @@ export function MascotBanner({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/mascot-hero.webp"
-        alt="핫핑크 야구모자와 돋보기를 든 이곳저곳 마스코트"
+        alt="핑크 아치 문 앞에서 손을 흔드는 이곳저곳 카피바라 마스코트"
         loading="eager"
         decoding="async"
         className="absolute inset-0 h-full w-full object-cover object-[50%_16%]"
