@@ -46,19 +46,20 @@ function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink-line/70 bg-white/90 backdrop-blur-md">
-      <div className="container-page flex h-16 items-center justify-between gap-3 sm:h-[74px]">
-        <div className="flex min-w-0 items-center gap-3 lg:gap-5">
-          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="이곳저곳 홈">
+      {/* 헤더는 어떤 폭·확대/축소에서도 줄바꿈하지 않는다: 모든 항목에 shrink-0 + whitespace-nowrap. */}
+      <div className="container-page flex h-16 items-center justify-between gap-2 whitespace-nowrap sm:h-[74px] sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 lg:gap-3 xl:gap-4">
+          <Link href="/" className="flex shrink-0 items-center gap-2 whitespace-nowrap" aria-label="이곳저곳 홈">
             <LogoMark size={32} className="sm:hidden" decorative />
             <LogoMark size={38} className="hidden sm:block" decorative />
             <Wordmark className="sm:hidden" size="md" />
-            <Wordmark className="hidden sm:inline-flex" size="lg" sub />
+            {/* lg 미만은 태그라인 없는 컴팩트 워드마크, lg는 태그라인 없이, xl부터 영문 태그라인 포함 */}
+            <Wordmark className="hidden sm:inline-flex lg:hidden" size="md" />
+            <Wordmark className="hidden lg:inline-flex xl:hidden" size="lg" />
+            <Wordmark className="hidden xl:inline-flex" size="lg" sub />
           </Link>
 
-          <span className="hidden h-9 w-px bg-ink-line lg:block" aria-hidden />
-          <Slogan className="hidden lg:flex" />
-
-          <nav className="ml-1 hidden items-center gap-0.5 md:flex lg:ml-3">
+          <nav className="ml-1 hidden shrink-0 items-center gap-0.5 md:flex md:ml-2 lg:ml-3" aria-label="주요 메뉴">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -66,7 +67,7 @@ function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-full px-3 py-2 text-[13.5px] font-semibold transition",
+                    "inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-semibold transition lg:px-2.5 xl:px-3 xl:text-[13.5px]",
                     active ? "bg-brand-light text-brand-dark" : "text-ink-soft hover:bg-ink-line/60 hover:text-ink"
                   )}
                 >
@@ -77,37 +78,37 @@ function SiteHeader() {
             {showItem && (
               <Link
                 href="/item"
+                title="이곳저곳 Item · 오픈예정"
+                aria-label="이곳저곳 Item (오픈예정)"
                 className={cn(
-                  "ml-0.5 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-semibold transition",
+                  "ml-0.5 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-semibold transition lg:px-2.5 xl:px-3 xl:text-[13.5px]",
                   isActive(pathname, "/item")
                     ? "bg-brand-light text-brand-dark"
                     : "text-ink-soft hover:bg-ink-line/60 hover:text-ink"
                 )}
               >
-                이곳저곳 Item
-                <span className="rounded-full bg-brand-light px-1.5 py-0.5 text-[12px] font-extrabold leading-none text-brand-dark">
-                  오픈예정
-                </span>
+                Item
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
               </Link>
             )}
             {pathname !== "/prelaunch" && (
               <Link
                 href="/prelaunch"
-                className="ml-0.5 inline-flex items-center gap-1.5 rounded-full border border-brand/20 px-3 py-1.5 text-[13px] font-bold text-brand-deep transition hover:border-brand/45 hover:bg-brand-light"
+                className="ml-0.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-brand/20 px-2.5 py-1.5 text-[12.5px] font-bold text-brand-deep transition hover:border-brand/45 hover:bg-brand-light xl:px-3 xl:text-[13px]"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
                 무료 입점
               </Link>
             )}
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5">
           {ready && user && staffRole && (
             <Link
               href="/admin"
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition",
+                "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-bold transition sm:px-2.5",
                 pathname.startsWith("/admin")
                   ? "bg-brand text-white"
                   : "bg-brand-light text-brand-dark hover:bg-brand-soft"
@@ -121,23 +122,28 @@ function SiteHeader() {
             <Link
               href="/item"
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-extrabold transition md:hidden",
+                "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-extrabold transition md:hidden",
                 pathname.startsWith("/item") ? "bg-brand-dark text-white" : "bg-brand-light text-brand-dark hover:bg-brand-soft"
               )}
               aria-label="이곳저곳 Item 오픈 예정"
             >
               Item
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
             </Link>
           )}
           {ready && user ? (
             <>
               <div className="hidden items-center gap-2 sm:flex">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-light text-xs font-bold text-brand-dark">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-light text-xs font-bold text-brand-dark">
                   {user.name.slice(0, 1)}
                 </span>
-                <span className="text-sm font-semibold text-ink">{user.name}</span>
-                <span className="rounded-md bg-ink-line/70 px-1.5 py-0.5 text-[12px] font-bold text-ink-soft">
+                <span
+                  className="hidden max-w-[120px] truncate text-sm font-semibold text-ink lg:inline-block"
+                  title={user.name}
+                >
+                  {user.name}
+                </span>
+                <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-ink-line/70 px-1.5 py-0.5 text-[12px] font-bold text-ink-soft lg:inline-block">
                   {staffRole === "manager" ? "총괄매니저" : ROLE_LABEL[user.role]}
                 </span>
               </div>
@@ -147,14 +153,14 @@ function SiteHeader() {
                   await signOut();
                   router.push("/");
                 }}
-                className="grid h-9 w-9 place-items-center rounded-lg text-ink-mute transition hover:bg-ink-line/60 hover:text-ink"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink-mute transition hover:bg-ink-line/60 hover:text-ink"
                 aria-label="로그아웃"
               >
                 <LogoutIcon size={18} />
               </button>
             </>
           ) : (
-            <Link href="/auth" className="btn-primary btn-sm rounded-full px-4 py-2">
+            <Link href="/auth" className="btn-primary btn-sm shrink-0 whitespace-nowrap rounded-full px-4 py-2">
               로그인
             </Link>
           )}
