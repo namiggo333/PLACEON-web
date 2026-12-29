@@ -8,7 +8,7 @@ import { useApp } from "@/components/AppProvider";
 import { BookingConsent } from "@/components/ConsentCheckbox";
 import { DateStrip, GuestStepper, HoursStepper, SlotGrid } from "@/components/BookingPicker";
 import { DepositGuide } from "@/components/DepositGuide";
-import { LogoMark, MascotAvatar } from "@/components/Logo";
+import { LogoMark, BrandEmblem } from "@/components/Logo";
 import { SpaceMedia } from "@/components/SpaceCard";
 import {
   ArrowLeftIcon,
@@ -194,7 +194,7 @@ export default function PayView() {
     return (
       <div className="min-h-dvh bg-gradient-to-b from-brand-light via-[#FBF7F2] to-white px-4 py-16">
         <div className="mx-auto max-w-md rounded-xl3 bg-white p-8 text-center shadow-float">
-          <MascotAvatar size={80} className="mx-auto" />
+          <BrandEmblem size={80} className="mx-auto" />
           <h1 className="mt-3 text-[20px] text-ink">링크를 찾을 수 없어요</h1>
           <p className="mt-1.5 text-xs leading-relaxed text-ink-mute">
             사장님이 링크를 새로 만들었거나 공간이 삭제되었을 수 있어요. 사장님께 다시 링크를 요청해 주세요.
@@ -272,7 +272,7 @@ export default function PayView() {
           <div className="mx-auto max-w-lg animate-pop-in rounded-xl3 bg-white p-5 shadow-float sm:p-7">
             <div className="flex flex-col items-center text-center">
               <span className="relative">
-                <MascotAvatar size={88} />
+                <BrandEmblem size={88} />
                 <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-white">
                   <CheckIcon size={16} />
                 </span>
@@ -426,7 +426,7 @@ export default function PayView() {
                 )}
 
                 <div className="mt-3.5 flex items-center gap-2.5 rounded-2xl border border-ink-line px-3 py-2.5">
-                  <MascotAvatar size={34} ring={false} />
+                  <BrandEmblem size={34} ring={false} />
                   <div className="min-w-0">
                     <p className="truncate text-[12px] font-bold text-ink">{space.hostName} 사장님의 공간</p>
                     <p className="truncate text-[12px] text-ink-mute">이곳저곳 전용 예약 페이지로 받는 예약은 수수료 0원</p>

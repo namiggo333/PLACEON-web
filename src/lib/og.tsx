@@ -6,6 +6,7 @@ import { CATEGORY_MAP } from "./constants";
 import { won } from "./format";
 import type { Space } from "./types";
 import { SITE_HOST, SITE_URL } from "./site-url";
+import { BRAND_MARK_PALETTE, BRAND_MARK_PATHS } from "./brand-mark";
 
 /**
  * 카톡·인스타 공유 카드(1200×630) 렌더러.
@@ -31,6 +32,17 @@ function toArrayBuffer(buffer: Buffer): ArrayBuffer {
 }
 
 const SITE_ORIGIN = SITE_URL;
+
+/** 공유 카드에 넣는 B안 브랜드 심볼(SVG data URI) — satori/resvg 가 그대로 그린다 */
+const BRAND_MARK_DATA_URI = `data:image/svg+xml;base64,${Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 424 300" width="424" height="300">` +
+    `<path fill="${BRAND_MARK_PALETTE.frameDark}" d="${BRAND_MARK_PATHS.darkFrame}"/>` +
+    `<path fill="${BRAND_MARK_PALETTE.frameDark}" d="${BRAND_MARK_PATHS.darkSquare}"/>` +
+    `<path fill="${BRAND_MARK_PALETTE.frameLight}" d="${BRAND_MARK_PATHS.lightFrame}"/>` +
+    `<path fill="${BRAND_MARK_PALETTE.frameLight}" d="${BRAND_MARK_PATHS.lightSquare}"/>` +
+    `<path fill="${BRAND_MARK_PALETTE.point}" d="${BRAND_MARK_PATHS.centerSquare}"/>` +
+    `</svg>`
+).toString("base64")}`;
 
 /** 폰트 파일을 읽는다. 서버리스 번들에 파일이 빠졌을 때를 대비해 공개 URL 로 한 번 더 시도한다. */
 async function readFont(fileName: string): Promise<ArrayBuffer> {
@@ -322,22 +334,8 @@ function buildCardElement(input: ShareCardInput, photo: string | null) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "44px",
-                height: "44px",
-                borderRadius: "999px",
-                background: "#E07A3F",
-                color: "#FFFFFF",
-                fontSize: "18px",
-                fontWeight: 800,
-              }}
-            >
-              이곳
-            </div>
+            {/* B안 브랜드 심볼 — 연결된 두 공간 */}
+            <img src={BRAND_MARK_DATA_URI} width={52} height={37} alt="" />
             <div style={{ display: "flex", fontSize: "22px", fontWeight: 800 }}>{SITE_HOST}</div>
           </div>
           <div style={{ display: "flex", fontSize: "20px", color: "#A6958A" }}>

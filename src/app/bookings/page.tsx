@@ -8,7 +8,7 @@ import { DepositGuide, isDepositExpired } from "@/components/DepositGuide";
 import { InviteCardModal } from "@/components/InviteCard";
 import { SpaceMedia } from "@/components/SpaceCard";
 import { CalendarIcon, CheckIcon, ClockIcon, LinkIcon, UsersIcon } from "@/components/Icons";
-import { MascotAvatar } from "@/components/Logo";
+import { BrandEmblem } from "@/components/Logo";
 import { REFUND_LABEL, REFUND_STYLE, bookingStatusMeta } from "@/lib/constants";
 import {
   BookingTimeline,
@@ -162,7 +162,7 @@ export default function BookingsPage() {
     return (
       <div className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-md text-center">
-          <MascotAvatar size={88} className="mx-auto" />
+          <BrandEmblem size={88} className="mx-auto" />
           <h1 className="mt-4 text-xl font-extrabold text-ink">로그인하면 예약 내역을 볼 수 있어요</h1>
           <p className="mt-1.5 text-sm text-ink-mute">
             예약 상태 확인과 취소를 한 곳에서 관리해 보세요.
@@ -236,7 +236,7 @@ export default function BookingsPage() {
       <div className="mt-4 space-y-3">
         {filtered.length === 0 ? (
           <div className="card flex flex-col items-center gap-2 px-6 py-14 text-center">
-            <MascotAvatar size={76} className="animate-floaty" />
+            <BrandEmblem size={76} className="animate-floaty" />
             <p className="mt-1 text-sm font-bold text-ink">아직 예약 내역이 없어요</p>
             <p className="text-xs text-ink-mute">파티룸부터 스터디룸까지, 지금 비어 있는 공간을 찾아보세요.</p>
             <Link href="/search" className="btn-primary btn-sm mt-2">

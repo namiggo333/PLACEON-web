@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { REGIONS } from "@/lib/constants";
 import { cn, midnightCountdown, won } from "@/lib/format";
 import type { Space } from "@/lib/types";
+import { LogoMark } from "./Logo";
 import { SpaceMedia } from "./SpaceCard";
 import {
   ChevronRightIcon,
@@ -16,8 +17,8 @@ import {
   UsersIcon,
 } from "./Icons";
 
-/** 홈 히어로의 마스코트 배너 — 마스코트가 크게 등장하는 브랜드 카드 */
-export function MascotBanner({
+/** 홈 히어로의 브랜드 배너 — B안 브랜드 심볼('연결된 두 공간')을 크게 보여주는 브랜드 카드 */
+export function BrandBanner({
   className,
   compact = false,
 }: {
@@ -45,15 +46,8 @@ export function MascotBanner({
             특별한 공간을 만나보세요!
           </p>
         </div>
-        <div className="relative mr-3 h-[74px] w-[74px] shrink-0 overflow-hidden rounded-full ring-4 ring-white/80">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/mascot-hero.webp"
-            alt="핑크 가방을 멘 이곳저곳 카피바라 마스코트"
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover object-[50%_18%]"
-          />
+        <div className="relative mr-3 grid h-[74px] w-[74px] shrink-0 place-items-center rounded-[22px] bg-white shadow-card ring-1 ring-brand/10">
+          <LogoMark size={32} decorative />
         </div>
       </Link>
     );
@@ -62,25 +56,41 @@ export function MascotBanner({
   return (
     <div
       className={cn(
-        "relative aspect-[5/6] overflow-hidden rounded-[28px] bg-blush shadow-[var(--sh-3)] ring-1 ring-white/70",
+        "relative aspect-[5/6] overflow-hidden rounded-[28px] bg-[linear-gradient(155deg,#FDF4EC_0%,#F5EDE3_46%,#E9DCCB_100%)] shadow-[var(--sh-3)] ring-1 ring-white/70",
         className
       )}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/mascot-hero.webp"
-        alt="핑크 아치 문 앞에서 손을 흔드는 이곳저곳 카피바라 마스코트"
-        loading="eager"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover object-[50%_16%]"
-      />
-      <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[12px] font-extrabold text-brand-dark shadow-sm backdrop-blur">
+      {/* 연결된 두 공간을 닮은 부드러운 원형 장식 */}
+      <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/55 blur-2xl" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-brand/15 blur-2xl" />
+      <span aria-hidden className="pointer-events-none absolute left-1/2 top-[6%] h-[330px] w-[330px] -translate-x-1/2 rounded-full border border-white/70" />
+      <span aria-hidden className="pointer-events-none absolute left-1/2 top-[1%] h-[430px] w-[430px] -translate-x-1/2 rounded-full border border-white/40" />
+
+      <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[12px] font-extrabold text-brand-dark shadow-sm backdrop-blur">
         <SparkleIcon size={11} />
         이곳저곳 PICK
       </span>
-      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-ink/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
+      <span className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-ink/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
         무료 사전 입점 진행 중
       </span>
+
+      {/* 브랜드 엠블럼 카드 */}
+      <div className="absolute inset-x-0 bottom-[21%] top-[10%] flex items-center justify-center px-5">
+        <div className="w-full max-w-[330px] rounded-[30px] bg-white/95 px-5 py-6 text-center shadow-float ring-1 ring-brand/10 backdrop-blur sm:py-8">
+          <LogoMark size={94} className="mx-auto" />
+          <p className="mt-4 text-[32px] font-extrabold leading-none tracking-[-0.03em] text-ink">
+            이곳저곳
+          </p>
+          <p className="mt-2 text-[10px] font-bold leading-none tracking-[0.24em] text-caramel">
+            IGOTJEOGOT&nbsp;&nbsp;SPACE&nbsp;PLATFORM
+          </p>
+          <span aria-hidden className="mx-auto mt-4 block h-px w-10 bg-brand/30" />
+          <p className="mt-3 text-[12.5px] font-semibold text-ink-soft">
+            이곳과 저곳, 두 공간을 잇는 예약 플랫폼
+          </p>
+        </div>
+      </div>
+
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-deep/45 via-brand-deep/5 to-transparent p-3 pt-14 sm:p-3.5 sm:pt-16">
         <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-card ring-1 ring-brand/10">
           <div className="min-w-0 flex-1">

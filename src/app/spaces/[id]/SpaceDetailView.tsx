@@ -8,7 +8,7 @@ import { BookingConsent } from "@/components/ConsentCheckbox";
 import { DateStrip, GuestStepper, HoursStepper, SlotGrid } from "@/components/BookingPicker";
 import { DepositGuide } from "@/components/DepositGuide";
 import { SpaceCard, SpaceMedia } from "@/components/SpaceCard";
-import { MascotAvatar } from "@/components/Logo";
+import { BrandEmblem } from "@/components/Logo";
 import {
   ArrowLeftIcon,
   BoltIcon,
@@ -146,7 +146,7 @@ export default function SpaceDetailView() {
   if (!space) {
     return (
       <div className="container-page py-20 text-center">
-        <MascotAvatar size={84} className="mx-auto" />
+        <BrandEmblem size={84} className="mx-auto" />
         <h1 className="mt-3 text-xl font-extrabold">공간을 찾을 수 없어요</h1>
         <p className="mt-1 text-sm text-ink-mute">주소가 바뀌었거나 삭제된 공간이에요.</p>
         <Link href="/" className="btn-primary mt-5">
@@ -338,7 +338,7 @@ export default function SpaceDetailView() {
             <div className="card animate-pop-in p-5">
               <div className="flex flex-col items-center text-center">
                 <span className="relative">
-                  <MascotAvatar size={76} />
+                  <BrandEmblem size={76} />
                   <span className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-white">
                     <CheckIcon size={14} />
                   </span>

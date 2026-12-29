@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { LogoMark, MascotAvatar } from "@/components/Logo";
+import { LogoMark, BrandEmblem } from "@/components/Logo";
 import { DemoAccountButtons } from "@/components/Bits";
 import { DepositInfoRow } from "@/components/DepositInfoRow";
 import { SpaceMedia } from "@/components/SpaceCard";
@@ -537,7 +537,7 @@ export default function HostPage() {
     return (
       <div className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-md text-center">
-          <MascotAvatar size={92} className="mx-auto" />
+          <BrandEmblem size={92} className="mx-auto" />
           <div className="mt-4 flex justify-center">
             <span className="ui-ribbon">
               <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-extrabold text-white">
@@ -970,7 +970,7 @@ export default function HostPage() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <MascotAvatar size={64} className="hidden ring-white/30 sm:inline-grid" />
+                <BrandEmblem size={64} className="hidden ring-white/30 sm:inline-grid" />
                 <span className="rounded-xl bg-white/10 px-4 py-3 text-center">
                   <span className="block text-2xl font-extrabold">0%</span>
                   <span className="block text-[12px] text-white/70">현재 수수료</span>
@@ -993,7 +993,7 @@ export default function HostPage() {
 
           {mySpaces.length === 0 ? (
             <div className="card mt-3 flex flex-col items-center gap-2 px-6 py-12 text-center">
-              <MascotAvatar size={72} className="animate-floaty" />
+              <BrandEmblem size={72} className="animate-floaty" />
               <p className="text-sm font-bold text-ink">아직 등록한 공간이 없어요</p>
               <p className="text-xs text-ink-mute">3분이면 공간을 등록하고 예약을 받을 수 있어요.</p>
               <button type="button" onClick={openCreate} className="btn-primary btn-sm mt-2">

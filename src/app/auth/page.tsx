@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { DemoAccountButtons } from "@/components/Bits";
 import { CheckIcon } from "@/components/Icons";
-import { LogoMark, MascotAvatar } from "@/components/Logo";
+import { LogoMark, BrandEmblem } from "@/components/Logo";
 import { ROLE_LABEL } from "@/lib/constants";
 import { cn } from "@/lib/format";
 import type { Role } from "@/lib/types";
@@ -103,7 +103,7 @@ function AuthContent() {
             </ul>
           </div>
           <div className="mt-8 flex items-end gap-3">
-            <MascotAvatar size={84} className="ring-white/50" />
+            <BrandEmblem size={84} className="ring-white/50" />
             <p className="mb-1 text-[12px] font-semibold leading-relaxed text-white/85">
               로그인 한 번이면,
               <br />
@@ -162,7 +162,7 @@ function AuthContent() {
               </div>
 
               <h2 className="mt-5 flex items-center gap-2 text-xl font-extrabold tracking-tight text-ink">
-                <MascotAvatar size={32} ring={false} className="lg:hidden" />
+                <BrandEmblem size={32} ring={false} className="lg:hidden" />
                 {tab === "login" ? "다시 오셨네요!" : "이곳저곳 시작하기"}
               </h2>
               <p className="mt-1 text-xs text-ink-mute">

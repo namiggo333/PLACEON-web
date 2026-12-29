@@ -53,7 +53,7 @@ function SiteHeader() {
             <LogoMark size={32} className="sm:hidden" decorative />
             <LogoMark size={38} className="hidden sm:block" decorative />
             <Wordmark className="sm:hidden" size="md" />
-            <Wordmark className="hidden sm:inline-flex" size="lg" />
+            <Wordmark className="hidden sm:inline-flex" size="lg" sub />
           </Link>
 
           <span className="hidden h-9 w-px bg-ink-line lg:block" aria-hidden />

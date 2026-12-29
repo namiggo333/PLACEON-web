@@ -168,9 +168,9 @@ export default async function ItemPage() {
                 <div className="relative overflow-hidden rounded-[24px] bg-blush/70">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/images/mascot-wave.webp"
-                    alt="이곳저곳 마스코트가 인사하는 모습"
-                    className="aspect-square w-full object-contain p-2"
+                    src="/brand/logo-mark.svg"
+                    alt="이곳저곳 브랜드 로고"
+                    className="aspect-square w-full object-contain p-9"
                     loading="eager"
                     decoding="async"
                   />

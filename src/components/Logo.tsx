@@ -1,52 +1,53 @@
 import { cn } from "@/lib/format";
+import {
+  BRAND_MARK_PALETTE,
+  BRAND_MARK_PALETTE_ON_DARK,
+  BRAND_MARK_PATHS,
+  BRAND_MARK_VIEWBOX,
+} from "@/lib/brand-mark";
 
-// A안 팔레트 — 테라코타 오렌지 핀 + 에스프레소 브라운 하우스/워드마크 + 캐러멜 아치
+// A안 팔레트 — 에스프레소 브라운 · 캐러멜 · 테라코타 오렌지
 const ORANGE = "#E07A3F";
-const ORANGE_LIGHT = "#E8A074";
 const ORANGE_DEEP = "#C4622A";
 const ESPRESSO = "#5C3D2E";
 const CARAMEL = "#B87B56";
-const SAND = "#EFE4D6";
 
+/**
+ * 이곳저곳 B안 브랜드 심볼 — '연결된 두 공간 · 링크형'
+ * `size` 는 심볼의 높이(px)이고, 너비는 원본 비율(424:300)대로 따라간다.
+ * `tone="light"` 는 어두운 배경 위에서 크림·오렌지로 그린다.
+ */
 export function LogoMark({
   size = 36,
   className,
-  shadow = true,
+  tone = "color",
+  shadow: _shadow = false, // 이전 아치 핀 마크의 그림자 prop 호환용(사용하지 않음)
   decorative = false,
 }: {
   size?: number;
   className?: string;
+  tone?: "color" | "light";
   shadow?: boolean;
   decorative?: boolean;
 }) {
+  const palette = tone === "light" ? BRAND_MARK_PALETTE_ON_DARK : BRAND_MARK_PALETTE;
+  const width = Math.round((size * BRAND_MARK_VIEWBOX.w * 100) / BRAND_MARK_VIEWBOX.h) / 100;
   return (
     <svg
-      width={size}
+      width={width}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox={`0 0 ${BRAND_MARK_VIEWBOX.w} ${BRAND_MARK_VIEWBOX.h}`}
       className={cn("shrink-0", className)}
       role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : "이곳저곳"}
+      aria-label={decorative ? undefined : "이곳저곳 브랜드 로고"}
       aria-hidden={decorative || undefined}
+      focusable="false"
     >
-      {shadow && <ellipse cx="31" cy="60.6" rx="12.4" ry="2.5" fill={SAND} />}
-      {/* 지도 핀 */}
-      <path
-        d="M32 4.2C19.9 4.2 10.1 14 10.1 26.1c0 6.7 3.4 13 8.5 18.7 4.6 5.1 9.8 8.9 12.7 11.1.4.3 1 .3 1.4 0 2.9-2.2 8.1-6 12.7-11.1 5.1-5.7 8.5-12 8.5-18.7C53.9 14 44.1 4.2 32 4.2Z"
-        fill={ORANGE}
-      />
-      {/* 아치문 화이트 하우스 */}
-      <path
-        d="M32 18.6c.36 0 .71.14.98.4l10.4 9.5c.3.27.47.66.47 1.06v10.9c0 1.5-1.22 2.72-2.72 2.72H21.87a2.72 2.72 0 0 1-2.72-2.72V29.56c0-.4.17-.79.47-1.06l10.4-9.5c.27-.26.62-.4.98-.4Z"
-        fill="#FFFFFF"
-      />
-      <path
-        d="M28.3 43.2v-6.1a3.7 3.7 0 0 1 7.4 0v6.1h-7.4Z"
-        fill={ESPRESSO}
-      />
-      {/* 스파클 2획 */}
-      <path d="M52.2 15.1 56.6 10.9" stroke={ORANGE_LIGHT} strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M55.6 22.8 60.6 20.4" stroke={ORANGE_LIGHT} strokeWidth="3.5" strokeLinecap="round" />
+      <path fill={palette.frameDark} d={BRAND_MARK_PATHS.darkFrame} />
+      <path fill={palette.frameDark} d={BRAND_MARK_PATHS.darkSquare} />
+      <path fill={palette.frameLight} d={BRAND_MARK_PATHS.lightFrame} />
+      <path fill={palette.frameLight} d={BRAND_MARK_PATHS.lightSquare} />
+      <path fill={palette.point} d={BRAND_MARK_PATHS.centerSquare} />
     </svg>
   );
 }
@@ -70,36 +71,41 @@ export function SloganUnderline({ className }: { className?: string }) {
   );
 }
 
-/** `이곳저곳` 글씨 위 캐러멜 포물선 아치 + 스파클 */
+/**
+ * `이곳저곳` 워드마크 — Pretendard ExtraBold.
+ * `sub` 를 켜면 아래에 `IGOTJEOGOT · SPACE PLATFORM` 영문 태그라인이 따라붙는다(보드 로크업 기준).
+ */
 export function Wordmark({
   className,
   size = "md",
+  sub = false,
 }: {
   className?: string;
   size?: "sm" | "md" | "lg";
+  sub?: boolean;
 }) {
-  const textSize = size === "lg" ? "text-[31px]" : size === "sm" ? "text-[17px]" : "text-[23px]";
+  const textSize = size === "lg" ? "text-[29px]" : size === "sm" ? "text-[17px]" : "text-[22px]";
+  const subSize = size === "lg" ? "text-[9px]" : "text-[8px]";
   return (
-    <span className={cn("relative inline-flex flex-col", className)}>
-      <svg
-        viewBox="0 0 100 12"
-        preserveAspectRatio="none"
-        className="absolute -top-[12px] left-[3%] h-[11px] w-[94%] text-caramel"
-        aria-hidden
-      >
-        <path
-          d="M4 9.4C20 2.6 54 0.8 94 4.2"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-      </svg>
+    <span className={cn("inline-flex shrink-0 flex-col justify-center", className)}>
       <span
-        className={cn("font-display leading-none tracking-[-0.005em] text-brand-dark", textSize)}
+        className={cn(
+          "font-sans font-extrabold leading-none tracking-[-0.03em] text-ink",
+          textSize
+        )}
       >
         이곳저곳
       </span>
+      {sub && (
+        <span
+          className={cn(
+            "mt-[4px] font-bold leading-none tracking-[0.24em] text-caramel",
+            subSize
+          )}
+        >
+          IGOTJEOGOT&nbsp;&nbsp;SPACE&nbsp;PLATFORM
+        </span>
+      )}
     </span>
   );
 }
@@ -123,6 +129,7 @@ export function Slogan({ className, size = "sm" }: { className?: string; size?: 
   );
 }
 
+/** 가로형 로고(심볼 + 워드마크) — 보드의 기본 로크업 */
 export function BrandLogo({
   size = 34,
   compact = false,
@@ -134,14 +141,17 @@ export function BrandLogo({
 }) {
   return (
     <span className={cn("flex items-center gap-2", className)}>
-      <LogoMark size={size} />
-      <Wordmark size={compact ? "sm" : "md"} />
+      <LogoMark size={size} decorative />
+      <Wordmark size={compact ? "sm" : "md"} sub={!compact} />
     </span>
   );
 }
 
-/** 마스코트 원형 아바타 */
-export function MascotAvatar({
+/**
+ * 브랜드 엠블럼 — 빈 화면·접수 완료 같은 안내 화면에 쓰는 원형 브랜드 마크.
+ * 브랜드 심볼을 연한 브랜드 배경 위에 올린다.
+ */
+export function BrandEmblem({
   size = 64,
   className,
   ring = true,
@@ -150,22 +160,18 @@ export function MascotAvatar({
   className?: string;
   ring?: boolean;
 }) {
+  const markHeight = Math.round(size * 0.5);
   return (
     <span
       className={cn(
-        "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-brand-light",
+        "relative inline-grid shrink-0 place-items-center rounded-full bg-brand-light",
         ring && "ring-2 ring-white shadow-card",
         className
       )}
       style={{ width: size, height: size }}
+      aria-hidden
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/mascot-avatar.webp"
-        alt="이곳저곳 마스코트"
-        className="h-full w-full object-cover"
-        loading="lazy"
-      />
+      <LogoMark size={markHeight} decorative />
     </span>
   );
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarIcon, CheckIcon, ClockIcon, CloseIcon, CopyIcon, PinIcon, UsersIcon } from "./Icons";
 import { LogoMark } from "./Logo";
+import { BRAND_MARK_PALETTE, BRAND_MARK_PATHS, BRAND_MARK_VIEWBOX } from "@/lib/brand-mark";
 import { cn, formatDate, timeRange } from "@/lib/format";
 import { SITE_HOST } from "@/lib/site-url";
 import type { Booking, Space } from "@/lib/types";
@@ -109,14 +110,6 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
     /* 폰트 로딩이 실패해도 기본 폰트로 계속 그린다 */
   }
 
-  const mascot = new Image();
-  mascot.src = "/images/mascot-wave.webp";
-  try {
-    await mascot.decode();
-  } catch {
-    /* 이미지가 없으면 원형 배경만 남긴다 */
-  }
-
   // 배경
   const bg = ctx.createLinearGradient(0, 0, W, H);
   bg.addColorStop(0, "#FDF3EA");
@@ -194,7 +187,7 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   ctx.fillText(badgeLabel, badgeX + 68, badgeY + badgeH / 2 + 1);
   ctx.restore();
 
-  // 마스코트
+  // 브랜드 엠블럼 — 연한 원 위에 B안 심볼(연결된 두 공간)
   const mcX = W / 2;
   const mcY = badgeY + badgeH + 150;
   const mcR = 118;
@@ -205,15 +198,13 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   ctx.fill();
   ctx.beginPath();
   ctx.arc(mcX, mcY, mcR, 0, Math.PI * 2);
-  ctx.clip();
-  if (mascot.complete && mascot.naturalWidth > 0) {
-    const size = mcR * 2;
-    ctx.drawImage(mascot, mcX - mcR, mcY - mcR, size, size);
-  } else {
-    ctx.fillStyle = "#FDF1E8";
-    ctx.fillRect(mcX - mcR, mcY - mcR, mcR * 2, mcR * 2);
-  }
+  ctx.fillStyle = "#FBF7F2";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = LINE;
+  ctx.stroke();
   ctx.restore();
+  drawBrandMark(ctx, mcX, mcY, 120);
 
   // 공간 이름 (중앙, 최대 2줄)
   ctx.textAlign = "center";
@@ -320,9 +311,7 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   const startX = (W - totalW) / 2;
 
   ctx.save();
-  ctx.translate(startX, footY - markSize * 0.72);
-  ctx.scale((markSize / 64), (markSize / 64));
-  drawLogoMark(ctx);
+  drawBrandMark(ctx, startX + markSize / 2, footY - 11, markSize * (BRAND_MARK_VIEWBOX.h / BRAND_MARK_VIEWBOX.w));
   ctx.restore();
 
   ctx.textAlign = "left";
@@ -337,21 +326,22 @@ async function drawInviteCard(booking: Booking, space: Space | null | undefined)
   return canvas;
 }
 
-/** 로고 마크(지도 핀 + 하우스)를 64×64 좌표계로 그린다 */
-function drawLogoMark(ctx: CanvasRenderingContext2D) {
-  const pin = new Path2D(
-    "M32 4.2C19.9 4.2 10.1 14 10.1 26.1c0 6.7 3.4 13 8.5 18.7 4.6 5.1 9.8 8.9 12.7 11.1.4.3 1 .3 1.4 0 2.9-2.2 8.1-6 12.7-11.1 5.1-5.7 8.5-12 8.5-18.7C53.9 14 44.1 4.2 32 4.2Z"
-  );
-  const house = new Path2D(
-    "M32 18.6c.36 0 .71.14.98.4l10.4 9.5c.3.27.47.66.47 1.06v10.9c0 1.5-1.22 2.72-2.72 2.72H21.87a2.72 2.72 0 0 1-2.72-2.72V29.56c0-.4.17-.79.47-1.06l10.4-9.5c.27-.26.62-.4.98-.4Z"
-  );
-  const door = new Path2D("M28.3 43.2v-6.1a3.7 3.7 0 0 1 7.4 0v6.1h-7.4Z");
-  ctx.fillStyle = BRAND;
-  ctx.fill(pin);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.fill(house);
-  ctx.fillStyle = "#5C3D2E";
-  ctx.fill(door);
+/** B안 브랜드 심볼(424×300 좌표계)을 (cx, cy) 중심·높이 height 로 그린다 */
+function drawBrandMark(ctx: CanvasRenderingContext2D, cx: number, cy: number, height: number) {
+  const scale = height / BRAND_MARK_VIEWBOX.h;
+  const width = BRAND_MARK_VIEWBOX.w * scale;
+  ctx.save();
+  ctx.translate(cx - width / 2, cy - height / 2);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = BRAND_MARK_PALETTE.frameDark;
+  ctx.fill(new Path2D(BRAND_MARK_PATHS.darkFrame));
+  ctx.fill(new Path2D(BRAND_MARK_PATHS.darkSquare));
+  ctx.fillStyle = BRAND_MARK_PALETTE.frameLight;
+  ctx.fill(new Path2D(BRAND_MARK_PATHS.lightFrame));
+  ctx.fill(new Path2D(BRAND_MARK_PATHS.lightSquare));
+  ctx.fillStyle = BRAND_MARK_PALETTE.point;
+  ctx.fill(new Path2D(BRAND_MARK_PATHS.centerSquare));
+  ctx.restore();
 }
 
 async function canvasToFile(canvas: HTMLCanvasElement): Promise<File> {
@@ -522,9 +512,9 @@ export function InviteCardModal({
             </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/mascot-wave.webp"
-              alt="이곳저곳 마스코트"
-              className="relative mt-2.5 h-20 w-20 rounded-full bg-brand-light object-cover ring-4 ring-white"
+              src="/brand/logo-mark.svg"
+              alt="이곳저곳 브랜드 로고"
+              className="relative mt-2.5 aspect-square w-20 rounded-full bg-brand-light object-contain p-3 ring-4 ring-white"
             />
             <h3 className="relative mt-2.5 text-center text-[20px] leading-snug text-ink">{booking.spaceName}</h3>
             <p className="relative mt-1 text-[12px] font-bold text-ink-mute">이곳저곳에서 예약한 모임</p>

@@ -4,13 +4,13 @@ import { CATEGORY_MAP } from "@/lib/constants";
 import { cn, won } from "@/lib/format";
 import type { Space } from "@/lib/types";
 import { PhotoIcon, UsersIcon } from "./Icons";
-import { MascotAvatar } from "./Logo";
+import { BrandEmblem } from "./Logo";
 
 export type CoverSize = "xs" | "sm" | "md" | "lg";
 
 /**
  * 공간 사진. 사진이 없으면 카테고리 3D 클레이 일러스트 커버를 쓴다.
- * — 마스코트와 같은 질감으로 만든 브랜드 일러스트(public/images/covers)라
+ * — 부드러운 3D 클레이 톤의 카테고리 일러스트(public/images/covers)라
  *   사진이 빈 공간도 허전해 보이지 않고, 실제 사진은 사장님이 올리면 그대로 보인다.
  */
 export function SpaceMedia({
@@ -159,7 +159,7 @@ export function SpaceGrid({
   if (!spaces.length) {
     return (
       <div className="ui-cardx flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-        <MascotAvatar size={76} className="animate-floaty" />
+        <BrandEmblem size={76} className="animate-floaty" />
         <p className="mt-1 text-sm font-bold text-ink">{emptyTitle}</p>
         <p className="max-w-xs text-xs leading-relaxed text-ink-mute">{emptyHint}</p>
         {onReset && (

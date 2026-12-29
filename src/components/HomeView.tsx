@@ -6,8 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { CategoryChips } from "@/components/Bits";
 import {
+  BrandBanner,
   FlowStrip,
-  MascotBanner,
   PrelaunchBar,
   RegionShortcuts,
   SearchPanel,
@@ -15,7 +15,7 @@ import {
 } from "@/components/HomeSections";
 import { SpaceGrid } from "@/components/SpaceCard";
 import { CheckIcon, ChevronRightIcon, CloseIcon, SparkleIcon, StoreIcon } from "@/components/Icons";
-import { SloganUnderline } from "@/components/Logo";
+import { LogoMark, SloganUnderline } from "@/components/Logo";
 import { fetchSoldOutSpaces } from "@/lib/availability";
 import { PRICE_RANGES, REGIONS } from "@/lib/constants";
 import { filterSpaces, type SortKey } from "@/lib/filter";
@@ -117,11 +117,11 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
 
               <FlowStrip className="mt-3 sm:mt-4" />
 
-              <MascotBanner compact className="mt-4 lg:hidden" />
+              <BrandBanner compact className="mt-4 lg:hidden" />
             </div>
 
             <div className="hidden lg:block">
-              <MascotBanner />
+              <BrandBanner />
               <div className="mt-3 flex items-center justify-center gap-2 text-[12px] font-semibold text-ink-mute">
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 ring-1 ring-brand/10">
                   <CheckIcon size={12} className="text-brand" />
@@ -304,12 +304,14 @@ export default function HomeView({ initialSpaces }: { initialSpaces: Space[] }) 
                 </Link>
               </div>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/mascot-wave.webp"
-              alt="손을 흔드는 이곳저곳 카피바라 마스코트"
-              className="pointer-events-none hidden h-44 w-44 shrink-0 rounded-full object-cover ring-4 ring-white/15 sm:block lg:h-52 lg:w-52"
-            />
+            {/* 브랜드 엠블럼 타일 — 어두운 입점 배너 위에 밝은 카드로 올린다 */}
+            <div
+              aria-hidden
+              className="pointer-events-none hidden shrink-0 place-items-center rounded-[32px] bg-white/95 px-5 py-6 shadow-float ring-1 ring-white/40 sm:grid lg:px-6 lg:py-7"
+            >
+              <LogoMark size={70} className="lg:hidden" decorative />
+              <LogoMark size={82} className="hidden lg:block" decorative />
+            </div>
           </div>
         </section>
       </div>
