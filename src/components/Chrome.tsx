@@ -14,7 +14,6 @@ import {
   StoreIcon,
 } from "./Icons";
 import { LogoMark, Slogan, Wordmark } from "./Logo";
-import { isAdminEmail } from "@/lib/admin";
 
 const NAV = [
   { href: "/", label: "홈", icon: HomeIcon },
@@ -29,20 +28,20 @@ function isActive(pathname: string, href: string) {
 }
 
 /**
- * 이곳저곳 Item 진입 메뉴(상단·모바일·푸터)는 사장님에게만 노출한다.
- * - 사장님 역할(host) 또는 총괄 관리자(admin)로 로그인한 경우에만 보이고,
+ * 이곳저곳 Item 진입 메뉴(상단·모바일·푸터)는 사장님·운영 권한에게만 노출한다.
+ * - 사장님 역할(host) · 총괄 관리자(admin) · 직원용 총괄매니저(manager)에게만 보이고,
  *   비로그인·일반 게스트에게는 상단·푸터 어디에도 보이지 않는다.
  * - 사장님 센터(/host)의 Item 배너와 /item 주소 직접 접속은 그대로 열어 둔다.
  */
 function useShowItemMenu() {
-  const { user, ready } = useApp();
-  return ready && !!user && (user.role === "host" || isAdminEmail(user.email));
+  const { user, staffRole, ready } = useApp();
+  return ready && !!user && (user.role === "host" || staffRole !== null);
 }
 
 function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, signOut, ready } = useApp();
+  const { user, staffRole, signOut, ready } = useApp();
   const showItem = useShowItemMenu();
 
   return (
@@ -104,7 +103,7 @@ function SiteHeader() {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {ready && user && isAdminEmail(user.email) && (
+          {ready && user && staffRole && (
             <Link
               href="/admin"
               className={cn(
@@ -115,7 +114,7 @@ function SiteHeader() {
               )}
             >
               <ShieldIcon size={14} />
-              <span>관리자</span>
+              <span>{staffRole === "admin" ? "관리자" : "운영 관리"}</span>
             </Link>
           )}
           {showItem && (
@@ -139,7 +138,7 @@ function SiteHeader() {
                 </span>
                 <span className="text-sm font-semibold text-ink">{user.name}</span>
                 <span className="rounded-md bg-ink-line/70 px-1.5 py-0.5 text-[12px] font-bold text-ink-soft">
-                  {ROLE_LABEL[user.role]}
+                  {staffRole === "manager" ? "총괄매니저" : ROLE_LABEL[user.role]}
                 </span>
               </div>
               <button

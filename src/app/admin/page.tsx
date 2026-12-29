@@ -38,18 +38,22 @@ import {
 } from "@/lib/constants";
 import { DepositInfoRow } from "@/components/DepositInfoRow";
 import {
+  addManager,
   createItemProduct,
   fetchAdminData,
+  fetchManagers,
   patchSpace,
   removeItemProduct,
   removeItemWaitlist,
   removeSpace,
+  setManagerActive,
   setSpaceApproval,
   updateBookingStatus,
   updateItemProduct,
   updateItemWaitlistEntry,
   updateRefundStatus,
   type AdminData,
+  type ManagerRecord,
 } from "@/lib/db";
 import { BookingTimeline } from "@/components/BookingAccess";
 import { revalidateHomeCache } from "@/lib/revalidate";
@@ -65,13 +69,14 @@ import {
 } from "@/lib/format";
 import { countsForRevenue, type ApprovalStatus, type Booking, type BookingStatus, type Category, type ItemProduct, type ItemProductStatus, type ItemWaitlistEntry, type ItemWaitlistStatus, type Space } from "@/lib/types";
 
-type TabKey = "spaces" | "bookings" | "members" | "item";
+type TabKey = "spaces" | "bookings" | "members" | "item" | "managers";
 
-const TABS: { key: TabKey; label: string; icon: typeof StoreIcon }[] = [
+const TABS: { key: TabKey; label: string; icon: typeof StoreIcon; adminOnly?: boolean }[] = [
   { key: "spaces", label: "입점 공간 관리", icon: StoreIcon },
   { key: "bookings", label: "예약 현황", icon: CalendarIcon },
   { key: "members", label: "사장님·회원", icon: UsersIcon },
   { key: "item", label: "Item 관리", icon: SparkleIcon },
+  { key: "managers", label: "매니저 관리", icon: UsersIcon, adminOnly: true },
 ];
 
 /** 관리자 상품 등록·수정 폼 (입력값은 문자열로 들고 있다가 저장할 때 숫자로 바꿈) */
@@ -213,12 +218,23 @@ function StatCard({
 }
 
 export default function AdminPage() {
-  const { ready, mode, user, bookingEvents, refresh } = useApp();
-  const admin = isAdminEmail(user?.email);
+  const { ready, mode, user, staffRole, bookingEvents, refresh } = useApp();
+  /** 대표님(총괄 관리자) 전용 권한 — 계좌 승인·공간 삭제·권한 변경 */
+  const admin = isAdminEmail(user?.email) || staffRole === "admin";
+  /** 직원용 총괄매니저 — 운영 업무만 (admin 전용 기능은 숨김/차단) */
+  const managerMode = !admin && staffRole === "manager";
+  const canAccess = admin || managerMode;
 
   const [data, setData] = useState<AdminData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [managers, setManagers] = useState<ManagerRecord[]>([]);
+  const [managersError, setManagersError] = useState("");
+  const [managerEmail, setManagerEmail] = useState("");
+  const [managerLabel, setManagerLabel] = useState("");
+  const [managerSaving, setManagerSaving] = useState(false);
+  const [managerFormError, setManagerFormError] = useState("");
+  const [managerBusy, setManagerBusy] = useState<string | null>(null);
   const [tab, setTab] = useState<TabKey>("spaces");
   const [spaceQuery, setSpaceQuery] = useState("");
   const [category, setCategory] = useState<Category | "all">("all");
@@ -253,11 +269,23 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+    if (admin) {
+      try {
+        setManagers(await fetchManagers());
+        setManagersError("");
+      } catch (err) {
+        setManagersError(err instanceof Error ? err.message : "매니저 목록을 불러오지 못했어요.");
+      }
+    }
+  }, [admin]);
 
   useEffect(() => {
-    if (ready && admin) void load();
-  }, [ready, admin, load]);
+    if (ready && canAccess) void load();
+  }, [ready, canAccess, load]);
+
+  useEffect(() => {
+    if (managerMode) setItemView("waitlist");
+  }, [managerMode]);
 
   useEffect(() => {
     if (!toast) return;
@@ -413,6 +441,7 @@ export default function AdminPage() {
   );
 
   async function deleteWaitlist(entry: ItemWaitlistEntry) {
+    if (!admin) return;
     setBusyId(entry.id);
     try {
       await removeItemWaitlist(entry.id);
@@ -636,6 +665,10 @@ export default function AdminPage() {
   }
 
   async function deleteSpace(space: Space) {
+    if (!admin) {
+      setToast("공간 삭제는 대표님만 할 수 있어요.");
+      return;
+    }
     setBusyId(space.id);
     try {
       await removeSpace(space.id);
@@ -689,6 +722,10 @@ export default function AdminPage() {
   }
 
   async function reviewSpace(space: Space, status: ApprovalStatus, reason = "") {
+    if (!admin) {
+      setToast("공간 승인·반려(계좌 승인)는 대표님만 할 수 있어요.");
+      return;
+    }
     setBusyId(space.id);
     try {
       const updated = await setSpaceApproval(space.id, status, reason);
@@ -727,6 +764,57 @@ export default function AdminPage() {
     }
   }
 
+  /* ---------------- 총괄매니저 관리 (대표님 전용) ---------------- */
+
+  async function submitManager(event: React.FormEvent) {
+    event.preventDefault();
+    if (!admin) return;
+    const email = managerEmail.trim().toLowerCase();
+    const label = managerLabel.trim();
+    if (!email) {
+      setManagerFormError("매니저 이메일을 입력해 주세요.");
+      return;
+    }
+    setManagerSaving(true);
+    setManagerFormError("");
+    try {
+      const saved = await addManager(email, label);
+      setManagers((prev) => {
+        const exists = prev.some((item) => item.id === saved.id);
+        return exists ? prev.map((item) => (item.id === saved.id ? saved : item)) : [saved, ...prev];
+      });
+      setManagerEmail("");
+      setManagerLabel("");
+      setToast(
+        saved.active
+          ? `${saved.email} 을(를) 총괄매니저로 ${managers.some((item) => item.id === saved.id) ? "다시 활성화했어요" : "등록했어요"}.`
+          : `${saved.email} 을(를) 저장했어요.`
+      );
+    } catch (err) {
+      setManagerFormError(err instanceof Error ? err.message : "매니저를 등록하지 못했어요.");
+    } finally {
+      setManagerSaving(false);
+    }
+  }
+
+  async function toggleManager(record: ManagerRecord) {
+    if (!admin) return;
+    setManagerBusy(record.id);
+    try {
+      const saved = await setManagerActive(record.id, !record.active);
+      setManagers((prev) => prev.map((item) => (item.id === saved.id ? saved : item)));
+      setToast(
+        saved.active
+          ? `${saved.email} 총괄매니저 권한을 다시 켰어요.`
+          : `${saved.email} 총괄매니저 권한을 껐어요. 즉시 적용돼요.`
+      );
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : "매니저 상태를 바꾸지 못했어요.");
+    } finally {
+      setManagerBusy(null);
+    }
+  }
+
   if (!ready) {
     return (
       <div className="container-page py-10">
@@ -762,7 +850,7 @@ export default function AdminPage() {
     );
   }
 
-  if (!admin) {
+  if (!canAccess) {
     return (
       <div className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-md text-center">
@@ -771,9 +859,9 @@ export default function AdminPage() {
           </span>
           <h1 className="mt-4 text-xl font-extrabold text-ink">접근 권한이 없어요</h1>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-mute">
-            <b className="text-ink-soft">{user.email}</b> 계정은 총괄 관리자 권한이 없어요.
+            <b className="text-ink-soft">{user.email}</b> 계정은 총괄 관리자·총괄매니저 권한이 없어요.
             <br />
-            관리자 계정으로 다시 로그인해 주세요.
+            운영 권한이 있는 계정으로 다시 로그인해 주세요.
           </p>
           <Link href="/auth?next=/admin" className="btn-primary mt-5 w-full py-3">
             다른 계정으로 로그인
@@ -792,13 +880,21 @@ export default function AdminPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-bold tracking-wide">
-              <ShieldIcon size={12} /> 이곳저곳 ADMIN
+              <ShieldIcon size={12} /> {admin ? "이곳저곳 ADMIN" : "이곳저곳 MANAGER"}
             </p>
-            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">이곳저곳 총괄 관리자</h1>
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {admin ? "이곳저곳 총괄 관리자" : "이곳저곳 운영 관리"}
+            </h1>
             <p className="mt-1 text-xs text-white/75">
-              {user.name} 님 · 전체 공간 {stats.spaces}개 · 예약 {stats.bookings}건 · 회원 {stats.profiles}명 · Item 상품{" "}
-              {stats.itemProducts}개 · 문의 {stats.itemWaitlist}건을 관리합니다.
+              {user.name} 님{managerMode ? " (총괄매니저)" : ""} · 전체 공간 {stats.spaces}개 · 예약 {stats.bookings}건 · 회원{" "}
+              {stats.profiles}명 · Item 상품 {stats.itemProducts}개 · 문의 {stats.itemWaitlist}건을 관리합니다.
             </p>
+            {managerMode && (
+              <p className="mt-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12px] leading-relaxed text-white/85">
+                총괄매니저 권한으로 운영 중이에요. 입금 계좌 변경·공간 승인(계좌 승인)·공간 삭제·권한 변경·Item 상품 관리는
+                대표님만 할 수 있어요.
+              </p>
+            )}
             {mode === "demo" && (
               <p className="mt-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[12px] text-white/80">
                 데모(체험) 모드예요. 변경 내용은 이 브라우저에만 저장돼요.
@@ -844,7 +940,7 @@ export default function AdminPage() {
       </div>
 
       <div className="no-scrollbar mt-5 flex gap-1 overflow-x-auto rounded-xl bg-ink-line/40 p-1">
-        {TABS.map((item) => {
+        {TABS.filter((item) => !item.adminOnly || admin).map((item) => {
           const Icon = item.icon;
           const active = tab === item.key;
           const count =
@@ -854,7 +950,9 @@ export default function AdminPage() {
                 ? stats.bookings
                 : item.key === "item"
                   ? stats.itemWaitlist
-                  : stats.profiles;
+                  : item.key === "managers"
+                    ? managers.length
+                    : stats.profiles;
           return (
             <button
               key={item.key}
@@ -1035,6 +1133,8 @@ export default function AdminPage() {
                     </p>
                   )}
 
+                  {admin ? (
+                    <>
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink-line/20 px-2.5 py-2">
                     <p className="text-[12px] font-bold text-ink-soft">
                       {space.approvalStatus === "approved"
@@ -1098,22 +1198,37 @@ export default function AdminPage() {
                       </div>
                     </div>
                   )}
+                    </>
+                  ) : (
+                    <div className="mt-2.5 rounded-xl bg-ink-line/20 px-2.5 py-2 text-[12px] font-bold leading-relaxed text-ink-soft">
+                      {space.approvalStatus === "approved"
+                        ? "손님 화면에 공개 중이에요."
+                        : space.approvalStatus === "rejected"
+                          ? "반려된 상태 — 사장님이 수정 후 재요청할 수 있어요."
+                          : "승인 대기 — 공개·결제가 잠겨 있어요."}
+                      <span className="mt-0.5 block font-semibold text-ink-mute">
+                        공간 승인·반려(입금 계좌 승인)는 대표님만 할 수 있어요.
+                      </span>
+                    </div>
+                  )}
 
                   <div className="mt-2.5 flex items-center justify-end gap-2">
                     <Link href={`/spaces/${space.id}`} className="btn-ghost btn-sm">
                       상세 보기
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDelete(space.id)}
-                      className="btn-sm inline-flex items-center gap-1 rounded-lg border border-ink-line px-2.5 font-semibold text-ink-mute transition hover:border-red-200 hover:text-red-500"
-                    >
-                      <TrashIcon size={13} />
-                      삭제
-                    </button>
+                    {admin && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(space.id)}
+                        className="btn-sm inline-flex items-center gap-1 rounded-lg border border-ink-line px-2.5 font-semibold text-ink-mute transition hover:border-red-200 hover:text-red-500"
+                      >
+                        <TrashIcon size={13} />
+                        삭제
+                      </button>
+                    )}
                   </div>
 
-                  {confirmDelete === space.id && (
+                  {admin && confirmDelete === space.id && (
                     <div className="mt-2 rounded-lg bg-red-50 p-3">
                       <p className="text-[12px] font-semibold text-red-700">
                         <b>{space.name}</b> 을(를) 삭제할까요? 연결된 예약 {bookingCountBySpace.get(space.id) ?? 0}건도 함께
@@ -1422,6 +1537,10 @@ export default function AdminPage() {
                             {isAdminEmail(profile.email) && (
                               <span className="badge bg-brand-light text-brand-dark">ADMIN</span>
                             )}
+                            {managers.some(
+                              (record) =>
+                                record.active && record.email.toLowerCase() === profile.email.toLowerCase()
+                            ) && <span className="badge bg-amber-50 text-amber-700">MANAGER</span>}
                             {isTestAccount(profile.email) && (
                               <span
                                 className="badge bg-slate-100 text-slate-500"
@@ -1478,6 +1597,10 @@ export default function AdminPage() {
                         {isAdminEmail(profile.email) && (
                           <span className="badge bg-brand text-white">ADMIN</span>
                         )}
+                        {managers.some(
+                          (record) =>
+                            record.active && record.email.toLowerCase() === profile.email.toLowerCase()
+                        ) && <span className="badge bg-amber-50 text-amber-700">MANAGER</span>}
                         {isTestAccount(profile.email) && (
                           <span className="badge bg-slate-100 text-slate-500">테스트</span>
                         )}
@@ -1547,7 +1670,7 @@ export default function AdminPage() {
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="no-scrollbar flex gap-1 overflow-x-auto rounded-xl bg-ink-line/40 p-1">
               {([
-                { key: "products" as const, label: "상품·재고 관리", count: stats.itemProducts },
+                ...(admin ? [{ key: "products" as const, label: "상품·재고 관리", count: stats.itemProducts }] : []),
                 { key: "waitlist" as const, label: "수요조사·문의", count: stats.itemWaitlist },
               ]).map((item) => (
                 <button
@@ -1581,7 +1704,7 @@ export default function AdminPage() {
             </div>
           </div>
 
-          {itemView === "products" && (
+          {itemView === "products" && admin && (
             <div className="mt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-ink">
@@ -2086,39 +2209,151 @@ export default function AdminPage() {
                               메일 보내기
                             </a>
                           )}
-                          {confirmDelete === entry.id ? (
-                            <span className="inline-flex gap-1.5">
+                          {admin &&
+                            (confirmDelete === entry.id ? (
+                              <span className="inline-flex gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={busyId === entry.id}
+                                  onClick={() => void deleteWaitlist(entry)}
+                                  className="h-11 rounded-lg bg-red-500 px-3 text-[12px] font-bold text-white disabled:opacity-60"
+                                >
+                                  삭제
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDelete(null)}
+                                  className="h-11 rounded-lg bg-ink-line/70 px-3 text-[12px] font-bold text-ink-soft"
+                                >
+                                  취소
+                                </button>
+                              </span>
+                            ) : (
                               <button
                                 type="button"
-                                disabled={busyId === entry.id}
-                                onClick={() => void deleteWaitlist(entry)}
-                                className="h-11 rounded-lg bg-red-500 px-3 text-[12px] font-bold text-white disabled:opacity-60"
+                                onClick={() => setConfirmDelete(entry.id)}
+                                className="inline-flex h-11 items-center gap-1 rounded-lg border border-ink-line bg-white px-3 text-[12px] font-bold text-ink-mute transition hover:border-red-200 hover:text-red-500"
                               >
-                                삭제
+                                <TrashIcon size={13} /> 삭제
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDelete(null)}
-                                className="h-11 rounded-lg bg-ink-line/70 px-3 text-[12px] font-bold text-ink-soft"
-                              >
-                                취소
-                              </button>
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDelete(entry.id)}
-                              className="inline-flex h-11 items-center gap-1 rounded-lg border border-ink-line bg-white px-3 text-[12px] font-bold text-ink-mute transition hover:border-red-200 hover:text-red-500"
-                            >
-                              <TrashIcon size={13} /> 삭제
-                            </button>
-                          )}
+                            ))}
                         </div>
                       </article>
                     );
                   })}
                 </div>
               )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === "managers" && admin && (
+        <section className="mt-5">
+          <div className="card p-4">
+            <h2 className="text-base font-extrabold text-ink">
+              총괄매니저 <span className="text-brand-dark">{managers.length}</span>
+            </h2>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-mute">
+              직원용 총괄매니저를 이메일로 등록해요. 매니저는 공간·예약·문의 운영을 맡고
+              <b className="text-ink-soft"> 입금 계좌 변경·공간 승인·공간 삭제·권한 변경은 할 수 없어요.</b> 직원이
+              바뀌거나 퇴사하면 [비활성화]만 누르면 로그인 상태와 관계없이 즉시 권한이 꺼져요.
+            </p>
+            <p className="mt-1 text-[12px] text-ink-mute">
+              ※ 매니저로 지정할 이메일은 먼저 이곳저곳에 회원가입(로그인 가능한 계정)이 되어 있어야 해요.
+            </p>
+            <form
+              onSubmit={(event) => void submitManager(event)}
+              className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
+            >
+              <label className="block text-[12px] font-bold text-ink-soft">
+                이메일 <span className="text-brand">*</span>
+                <input
+                  value={managerEmail}
+                  onChange={(event) => setManagerEmail(event.target.value)}
+                  placeholder="예: staff@igotjeogot.com"
+                  type="email"
+                  maxLength={120}
+                  className="input mt-1 h-11 text-[13px]"
+                />
+              </label>
+              <label className="block text-[12px] font-bold text-ink-soft">
+                이름·메모
+                <input
+                  value={managerLabel}
+                  onChange={(event) => setManagerLabel(event.target.value)}
+                  placeholder="예: 김직원 · 예약 담당"
+                  maxLength={60}
+                  className="input mt-1 h-11 text-[13px]"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={managerSaving}
+                className="h-11 self-end rounded-xl bg-brand-dark px-4 text-[13px] font-bold text-white transition hover:bg-brand-deep disabled:opacity-60"
+              >
+                {managerSaving ? "등록 중…" : "매니저 추가"}
+              </button>
+            </form>
+            {managerFormError && (
+              <p className="mt-2.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">
+                {managerFormError}
+              </p>
+            )}
+            {managersError && (
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] font-semibold text-amber-700">
+                {managersError}
+                <button type="button" onClick={() => void load()} className="ml-2 underline">
+                  다시 시도
+                </button>
+              </p>
+            )}
+          </div>
+
+          {managers.length === 0 ? (
+            <div className="card mt-3 flex flex-col items-center gap-2 px-6 py-12 text-center">
+              <UsersIcon size={30} className="text-brand-dark/60" />
+              <p className="text-sm font-bold text-ink">아직 등록한 총괄매니저가 없어요</p>
+              <p className="text-xs text-ink-mute">위에서 이메일을 입력해 첫 매니저를 추가해 보세요.</p>
+            </div>
+          ) : (
+            <div className="mt-3 space-y-2.5">
+              {managers.map((record) => (
+                <article key={record.id} className="card flex flex-wrap items-center justify-between gap-3 p-3.5">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-1.5 text-sm font-extrabold text-ink">
+                      <span className="truncate">{record.email}</span>
+                      <span
+                        className={cn(
+                          "badge",
+                          record.active ? "bg-emerald-50 text-emerald-600" : "bg-slate-100 text-slate-500"
+                        )}
+                      >
+                        {record.active ? "활성" : "비활성"}
+                      </span>
+                      {record.label && <span className="badge bg-brand-light text-brand-dark">{record.label}</span>}
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-ink-mute">
+                      등록 {joinedAt(record.createdAt)}
+                      {record.createdBy ? ` · 등록자 ${record.createdBy}` : ""}
+                      {!record.active && record.deactivatedAt ? ` · 해제 ${joinedAt(record.deactivatedAt)}` : ""}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={managerBusy === record.id}
+                    onClick={() => void toggleManager(record)}
+                    className={cn(
+                      "h-11 rounded-lg px-3 text-[12px] font-bold transition disabled:opacity-60",
+                      record.active
+                        ? "border border-ink-line bg-white text-red-500 hover:border-red-200 hover:bg-red-50"
+                        : "bg-brand-dark text-white hover:bg-brand-deep"
+                    )}
+                  >
+                    {managerBusy === record.id ? "처리 중…" : record.active ? "비활성화" : "다시 활성화"}
+                  </button>
+                </article>
+              ))}
             </div>
           )}
         </section>

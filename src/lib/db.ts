@@ -590,20 +590,119 @@ export async function removeSpace(id: string): Promise<void> {
 /* bookings                                                            */
 /* ------------------------------------------------------------------ */
 
-export async function fetchBookings(user: Profile): Promise<Booking[]> {
+export async function fetchBookings(user: Profile, options: { all?: boolean } = {}): Promise<Booking[]> {
+  const all = options.all === true;
   if (supabase) {
     const { data, error } = await supabase
       .from("bookings")
       .select("*")
       .order("created_at", { ascending: false });
     if (error) throw new Error(`예약 내역을 불러오지 못했어요. (${error.message})`);
-    return ((data ?? []) as BookingRow[])
-      .map(mapBooking)
-      .filter((b) => b.guestId === user.id || b.hostId === user.id);
+    const rows = ((data ?? []) as BookingRow[]).map(mapBooking);
+    // all=true(대표님·총괄매니저)면 RLS 가 돌려준 전체 예약을 그대로 쓴다.
+    return all ? rows : rows.filter((b) => b.guestId === user.id || b.hostId === user.id);
+  }
+  const rows = readDB().bookings.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return all ? rows : rows.filter((b) => b.guestId === user.id || b.hostId === user.id);
+}
+
+/* ------------------------------------------------------------------ */
+/* staff (대표님 admin · 직원용 총괄매니저 manager)                     */
+/* ------------------------------------------------------------------ */
+
+export type StaffRole = "admin" | "manager";
+
+/**
+ * 현재 로그인 계정이 active 인 총괄매니저(managers)인지 서버 RPC 로 확인한다.
+ * (대표님 admins 여부는 클라이언트 상수 isAdminEmail 로 판별)
+ */
+export async function fetchIsActiveManager(): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const { data, error } = await supabase.rpc("is_active_manager");
+    if (error) {
+      console.warn("[db] 총괄매니저 권한을 확인하지 못했어요.", error.message);
+      return false;
+    }
+    return data === true;
+  } catch (error) {
+    console.warn("[db] 총괄매니저 권한 확인 예외", error);
+    return false;
+  }
+}
+
+/** 공간 등록 대행 시 고를 수 있는 사장님(role=host) 프로필 — 총괄매니저 전용 */
+export async function fetchHostProfiles(): Promise<Profile[]> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("role", "host")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(`사장님 목록을 불러오지 못했어요. (${error.message})`);
+    return ((data ?? []) as ProfileRow[]).map(mapProfile);
   }
   return readDB()
-    .bookings.filter((b) => b.guestId === user.id || b.hostId === user.id)
+    .profiles.filter((profile) => profile.role === "host")
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** 대표님 전용 — 총괄매니저 명단(매니저 관리 탭) */
+export interface ManagerRecord {
+  id: string;
+  email: string;
+  label: string;
+  active: boolean;
+  createdAt: string;
+  createdBy: string;
+  deactivatedAt: string | null;
+}
+
+interface ManagerRow {
+  id: string;
+  email: string;
+  label: string | null;
+  active: boolean;
+  created_at: string;
+  created_by: string | null;
+  deactivated_at: string | null;
+}
+
+function mapManager(row: ManagerRow): ManagerRecord {
+  return {
+    id: row.id,
+    email: row.email,
+    label: row.label ?? "",
+    active: row.active === true,
+    createdAt: row.created_at,
+    createdBy: row.created_by ?? "",
+    deactivatedAt: row.deactivated_at ?? null,
+  };
+}
+
+export async function fetchManagers(): Promise<ManagerRecord[]> {
+  const payload = await adminJson<{ managers?: ManagerRow[] }>("/api/admin/managers", "GET", undefined);
+  return (payload.managers ?? []).map(mapManager);
+}
+
+export async function addManager(email: string, label: string): Promise<ManagerRecord> {
+  const payload = await adminJson<{ manager?: ManagerRow }>("/api/admin/managers", "POST", {
+    action: "create",
+    email,
+    label,
+  });
+  if (!payload.manager) throw new Error("매니저를 등록하지 못했어요.");
+  return mapManager(payload.manager);
+}
+
+export async function setManagerActive(id: string, active: boolean): Promise<ManagerRecord> {
+  const payload = await adminJson<{ manager?: ManagerRow }>("/api/admin/managers", "POST", {
+    action: "setActive",
+    id,
+    active,
+  });
+  if (!payload.manager) throw new Error("매니저 상태를 바꾸지 못했어요.");
+  return mapManager(payload.manager);
 }
 
 export async function insertBooking(input: BookingInput, user: Profile | null): Promise<Booking> {
@@ -836,12 +935,12 @@ async function adminAccessToken(): Promise<string> {
   return token;
 }
 
-async function adminJson<T>(path: string, method: string, body: unknown): Promise<T> {
+async function adminJson<T>(path: string, method: string, body?: unknown): Promise<T> {
   const token = await adminAccessToken();
   const response = await fetch(path, {
     method,
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   const payload = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
   if (!response.ok || !payload) {

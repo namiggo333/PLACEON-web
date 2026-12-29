@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { apiFail, isUuid, requireAdminClient } from "@/lib/server-admin";
+import { apiFail, isUuid, requireAdminClient, requireStaffClient } from "@/lib/server-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 const WAITLIST_STATUSES = ["new", "contacted", "done"] as const;
 
 /**
- * 총괄 관리자의 Item 수요조사·문의 처리.
- * - DELETE: 한 건 삭제
- * - PATCH : 처리 상태(접수/연락완료/처리완료)·관리자 메모 저장
- * 관리자 여부는 서버에서 admins 테이블로 다시 확인한다.
+ * 이곳저곳 Item 수요조사·문의 처리.
+ * - PATCH : 처리 상태(접수/연락완료/처리완료)·관리자 메모 저장 (대표님 + 총괄매니저 허용)
+ * - DELETE: 한 건 삭제 (대표님 전용)
+ * 권한은 서버에서 admins/managers 테이블로 다시 확인한다.
  */
 export async function DELETE(request: Request) {
   const guard = await requireAdminClient(request);
@@ -36,7 +36,7 @@ export async function DELETE(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const guard = await requireAdminClient(request);
+  const guard = await requireStaffClient(request);
   if ("response" in guard) return guard.response;
 
   let body: { id?: string; status?: string; adminMemo?: string };

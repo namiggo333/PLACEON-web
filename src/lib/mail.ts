@@ -127,7 +127,7 @@ function buildContent(kind: BookingNoticeKind, booking: BookingRow, actor?: stri
     return {
       subject: `[이곳저곳] 입금 확인 완료 · ${booking.space_name} ${formatSlot(booking.date, booking.start_time)}`,
       headline: "입금 확인 처리됐어요",
-      intro: `${actor === "admin" ? "총괄 관리자가" : "사장님 센터에서"} 예약을 확정 상태로 바꿨습니다. 이제 15분 만료 대상에서 빠지고 손님 예약 내역에도 확정으로 표시됩니다.`,
+      intro: `${actor === "admin" ? "총괄 관리자가" : actor === "manager" ? "총괄매니저가" : "사장님 센터에서"} 예약을 확정 상태로 바꿨습니다. 이제 15분 만료 대상에서 빠지고 손님 예약 내역에도 확정으로 표시됩니다.`,
       accent: "#0F9D58",
       rows: baseRows,
       footnote: "현장에서 손님 이름과 연락처로 예약을 확인해 주세요.",
@@ -325,7 +325,7 @@ export async function fetchHostEmail(hostId: string): Promise<string | null> {
 export async function notifyHostOfBooking(
   kind: BookingNoticeKind,
   booking: BookingRow,
-  options: { actor?: "guest" | "host" | "admin" | "system"; to?: string | null } = {}
+  options: { actor?: "guest" | "host" | "admin" | "manager" | "system"; to?: string | null } = {}
 ): Promise<MailResult> {
   try {
     if (!process.env.RESEND_API_KEY && !process.env.BREVO_API_KEY) {

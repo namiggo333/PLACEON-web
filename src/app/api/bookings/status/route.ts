@@ -71,31 +71,41 @@ export async function POST(request: Request) {
 
   const booking = bookingData as BookingRow;
 
-  // 권한: 사장님(내 공간 예약) · 손님(내 예약 취소만) · 총괄 관리자
+  // 권한: 사장님(내 공간 예약) · 손님(내 예약 취소만) · 대표님(admin) · 직원용 총괄매니저(manager, 운영 업무)
   const isHost = booking.host_id === user.id;
   const isGuest = booking.guest_id !== null && booking.guest_id === user.id;
   let isAdmin = false;
+  let isManager = false;
   const email = (user.email ?? "").toLowerCase();
   if (email) {
     const { data: adminRow } = await admin.from("admins").select("email").ilike("email", email).maybeSingle();
     isAdmin = Boolean(adminRow);
+    if (!isAdmin) {
+      const { data: managerRow } = await admin
+        .from("managers")
+        .select("email, active")
+        .ilike("email", email)
+        .maybeSingle();
+      isManager = Boolean(managerRow && managerRow.active === true);
+    }
   }
+  const isStaff = isAdmin || isManager;
 
-  if (!isHost && !isGuest && !isAdmin) return fail("이 예약을 변경할 권한이 없어요.", 403);
+  if (!isHost && !isGuest && !isStaff) return fail("이 예약을 변경할 권한이 없어요.", 403);
   if (booking.source === "block") {
     return fail("사장님 시간 차단은 공간 관리의 ‘시간 차단’에서 해제해 주세요.", 400);
   }
-  if (isGuest && !isHost && !isAdmin && status !== "cancelled") {
+  if (isGuest && !isHost && !isStaff && status !== "cancelled") {
     return fail("손님은 예약을 취소만 할 수 있어요.", 403);
   }
-  if (refundStatus && isGuest && !isHost && !isAdmin) {
+  if (refundStatus && isGuest && !isHost && !isStaff) {
     return fail("환불 처리는 사장님만 할 수 있어요.", 403);
   }
   if (refundStatus && booking.status !== "cancelled") {
     return fail("취소된 예약만 환불 상태를 바꿀 수 있어요.", 400);
   }
 
-  const actor = isAdmin ? "admin" : isGuest && !isHost ? "guest" : "host";
+  const actor = isAdmin ? "admin" : isManager && !isHost ? "manager" : isGuest && !isHost ? "guest" : "host";
   const previousStatus = booking.status;
   let updated = booking;
 
@@ -132,14 +142,14 @@ export async function POST(request: Request) {
 
   const updatedBooking = updated as BookingRow;
 
-  // 사장님이 직접 누른 것은 메일로 되돌리지 않는다. 손님·관리자의 변경만 사장님께 알린다.
+  // 사장님이 직접 누른 것은 메일로 되돌리지 않는다. 손님·관리자·매니저의 변경만 사장님께 알린다.
   const notifyKind =
     status === "confirmed" ? "confirmed" : status === "cancelled" ? "cancelled" : null;
   const shouldNotify = Boolean(notifyKind) && !isHost && previousStatus !== updatedBooking.status;
   if (notifyKind && shouldNotify) {
     try {
       const mail = await notifyHostOfBooking(notifyKind, updatedBooking, {
-        actor: isAdmin ? "admin" : isGuest ? "guest" : "host",
+        actor: isAdmin ? "admin" : isManager && !isGuest ? "manager" : isGuest ? "guest" : "host",
       });
       if (!mail.sent) console.warn("[api/bookings/status] 사장님 알림을 보내지 못했어요.", mail);
     } catch (mailError) {

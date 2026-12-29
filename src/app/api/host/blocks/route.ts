@@ -50,6 +50,23 @@ export async function POST(request: Request) {
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const action = body.action ?? "create";
 
+  // 사장님 본인 외에 대표님(admin)·직원용 총괄매니저(manager)는 모든 공간의 일정을 대행 관리할 수 있다.
+  const email = (user.email ?? "").trim().toLowerCase();
+  let isStaff = false;
+  if (email) {
+    const { data: adminRow } = await admin.from("admins").select("email").ilike("email", email).maybeSingle();
+    if (adminRow) {
+      isStaff = true;
+    } else {
+      const { data: managerRow } = await admin
+        .from("managers")
+        .select("email, active")
+        .ilike("email", email)
+        .maybeSingle();
+      isStaff = Boolean(managerRow && managerRow.active === true);
+    }
+  }
+
   if (action === "create") {
     const spaceId = (body.spaceId ?? "").trim();
     const date = (body.date ?? "").trim();
@@ -72,7 +89,7 @@ export async function POST(request: Request) {
       return fail("공간을 확인하지 못했어요.", 500);
     }
     if (!space) return fail("공간을 찾을 수 없어요.", 404);
-    if (space.host_id !== user.id) return fail("내 공간만 시간을 차단할 수 있어요.", 403);
+    if (space.host_id !== user.id && !isStaff) return fail("내 공간만 시간을 차단할 수 있어요.", 403);
 
     const { data, error } = await admin.rpc("create_space_block", {
       p_space: spaceId,
@@ -116,7 +133,7 @@ export async function POST(request: Request) {
       return fail("공간을 확인하지 못했어요.", 500);
     }
     if (!space) return fail("공간을 찾을 수 없어요.", 404);
-    if (space.host_id !== user.id) return fail("내 공간만 시간을 차단할 수 있어요.", 403);
+    if (space.host_id !== user.id && !isStaff) return fail("내 공간만 시간을 차단할 수 있어요.", 403);
 
     const results: { index: number; ok: boolean; bookingId?: string; error?: string }[] = [];
     for (let index = 0; index < items.length; index += 1) {
@@ -181,7 +198,7 @@ export async function POST(request: Request) {
       return fail("차단 정보를 확인하지 못했어요.", 500);
     }
     if (!block) return fail("차단을 찾을 수 없어요.", 404);
-    if (block.host_id !== user.id) return fail("내 공간의 차단만 해제할 수 있어요.", 403);
+    if (block.host_id !== user.id && !isStaff) return fail("내 공간의 차단만 해제할 수 있어요.", 403);
     if (block.source !== "block") return fail("사장님 시간 차단만 해제할 수 있어요.", 400);
 
     const { data, error } = await admin.rpc("release_space_block", {

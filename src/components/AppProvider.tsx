@@ -6,6 +6,7 @@ import {
   createSpaceBlock,
   fetchBookingEvents,
   fetchBookings,
+  fetchIsActiveManager,
   fetchSpaces,
   fetchSpaceAccounts,
   fetchSpacePrivate,
@@ -32,6 +33,8 @@ import {
 import { dataMode } from "@/lib/supabase";
 import { revalidateHomeCache } from "@/lib/revalidate";
 import { DEMO_ACCOUNTS } from "@/lib/constants";
+import { isAdminEmail } from "@/lib/admin";
+import type { StaffRole } from "@/lib/db";
 import type {
   ApprovalStatus,
   BankAccount,
@@ -52,6 +55,8 @@ interface AppContextValue {
   ready: boolean;
   mode: "demo" | "supabase";
   user: Profile | null;
+  /** 운영 권한: admin(대표님) · manager(직원용 총괄매니저) · null(일반) */
+  staffRole: StaffRole | null;
   spaces: Space[];
   /** 손님에게 보여지는 공간 목록 (비공개 처리한 공간은 사장님 본인에게만 남는다) */
   visibleSpaces: Space[];
@@ -66,7 +71,8 @@ interface AppContextValue {
   demoSignIn: (role: Role) => Promise<Profile>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
-  createSpace: (input: SpaceInput) => Promise<Space>;
+  /** hostOverride: 총괄매니저가 특정 사장님 명의로 공간을 등록 대행할 때 넘긴다 */
+  createSpace: (input: SpaceInput, hostOverride?: Profile) => Promise<Space>;
   updateSpace: (
     id: string,
     patch: Partial<SpaceInput> & { featured?: boolean; timeDeal?: boolean }
@@ -95,18 +101,28 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState<Profile | null>(null);
+  const [staffRole, setStaffRole] = useState<StaffRole | null>(null);
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [bookingEvents, setBookingEvents] = useState<BookingEvent[]>([]);
   const [spaceAccounts, setSpaceAccounts] = useState<Record<string, BankAccount>>({});
 
+  const resolveStaffRole = useCallback(async (profile: Profile | null): Promise<StaffRole | null> => {
+    if (!profile) return null;
+    if (isAdminEmail(profile.email)) return "admin";
+    const manager = await fetchIsActiveManager();
+    return manager ? "manager" : null;
+  }, []);
+
   const bootstrap = useCallback(async () => {
     try {
       const profile = await getSessionProfile();
+      const role = await resolveStaffRole(profile);
       const spaceList = await fetchSpaces();
       setSpaces(spaceList);
       setUser(profile);
-      setBookings(profile ? await fetchBookings(profile) : []);
+      setStaffRole(role);
+      setBookings(profile ? await fetchBookings(profile, { all: role !== null }) : []);
       setBookingEvents(profile ? await fetchBookingEvents() : []);
       setSpaceAccounts(profile ? await fetchSpaceAccounts() : {});
     } catch (error) {
@@ -114,7 +130,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setReady(true);
     }
-  }, []);
+  }, [resolveStaffRole]);
 
   useEffect(() => {
     void bootstrap();
@@ -132,23 +148,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const profile = await signInWithEmail(email, password);
+    const role = await resolveStaffRole(profile);
     setUser(profile);
-    setBookings(await fetchBookings(profile));
+    setStaffRole(role);
+    setBookings(await fetchBookings(profile, { all: role !== null }));
     setBookingEvents(await fetchBookingEvents());
     setSpaceAccounts(await fetchSpaceAccounts());
     return profile;
-  }, []);
+  }, [resolveStaffRole]);
 
   const signUp = useCallback(
     async (input: { email: string; password: string; name: string; role: Role; phone?: string }) => {
       const profile = await signUpWithEmail(input);
+      const role = await resolveStaffRole(profile);
       setUser(profile);
-      setBookings(await fetchBookings(profile));
+      setStaffRole(role);
+      setBookings(await fetchBookings(profile, { all: role !== null }));
       setBookingEvents(await fetchBookingEvents());
       setSpaceAccounts(await fetchSpaceAccounts());
       return profile;
     },
-    []
+    [resolveStaffRole]
   );
 
   const demoSignIn = useCallback(
@@ -171,6 +191,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     await signOutUser();
     setUser(null);
+    setStaffRole(null);
     setBookings([]);
     setBookingEvents([]);
     setSpaceAccounts({});
@@ -181,15 +202,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSpaces(spaceList);
     setSpaceAccounts(await fetchSpaceAccounts());
     if (user) {
-      setBookings(await fetchBookings(user));
+      const role = await resolveStaffRole(user);
+      setStaffRole(role);
+      setBookings(await fetchBookings(user, { all: role !== null }));
       setBookingEvents(await fetchBookingEvents());
     }
-  }, [user]);
+  }, [user, resolveStaffRole]);
 
   const createSpace = useCallback(
-    async (input: SpaceInput) => {
+    async (input: SpaceInput, hostOverride?: Profile) => {
       if (!user) throw new Error("로그인 후 이용해 주세요.");
-      const space = await insertSpace(input, user);
+      // 총괄매니저가 사장님 명의로 등록 대행할 때만 hostOverride 를 쓴다.
+      const owner = hostOverride ?? user;
+      const space = await insertSpace(input, owner);
       setSpaces((prev) => [space, ...prev]);
       setSpaceAccounts(await fetchSpaceAccounts());
       revalidateHomeCache();
@@ -312,6 +337,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const reset = useCallback(() => {
     resetDemoData();
     setUser(null);
+    setStaffRole(null);
     setBookings([]);
     setSpaces([]);
     setReady(false);
@@ -323,6 +349,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ready,
       mode: dataMode,
       user,
+      staffRole,
       spaces,
       visibleSpaces,
       bookings,
@@ -354,6 +381,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [
       ready,
       user,
+      staffRole,
       spaces,
       visibleSpaces,
       bookings,

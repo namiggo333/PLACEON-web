@@ -44,7 +44,8 @@ import {
   validatePhoto,
 } from "@/lib/storage";
 import { SITE_URL } from "@/lib/site-url";
-import type { Booking, Category, Role, Space, SpaceInput, SpacePrivate } from "@/lib/types";
+import { fetchHostProfiles } from "@/lib/db";
+import type { Booking, Category, Profile, Role, Space, SpaceInput, SpacePrivate } from "@/lib/types";
 import { BookingTimeline } from "@/components/BookingAccess";
 import { IcalPanel } from "@/components/host/IcalPanel";
 import { MonthlySavings } from "@/components/host/MonthlySavings";
@@ -159,6 +160,7 @@ export default function HostPage() {
     ready,
     mode,
     user,
+    staffRole,
     spaces,
     spaceAccounts,
     bookings,
@@ -175,7 +177,12 @@ export default function HostPage() {
     reset,
   } = useApp();
 
+  /** 직원용 총괄매니저 — 모든 사장님 공간을 대행 관리한다 (계좌 변경·삭제·승인은 불가) */
+  const isManager = staffRole === "manager";
+
   const [tab, setTab] = useState<TabKey>("dashboard");
+  const [hosts, setHosts] = useState<Profile[]>([]);
+  const [targetHostId, setTargetHostId] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Space | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
@@ -211,7 +218,20 @@ export default function HostPage() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const mySpaces = useMemo(() => spaces.filter((space) => space.hostId === user?.id), [spaces, user?.id]);
+  const mySpaces = useMemo(
+    () => (isManager ? spaces : spaces.filter((space) => space.hostId === user?.id)),
+    [spaces, user?.id, isManager]
+  );
+
+  useEffect(() => {
+    if (!isManager) return;
+    void fetchHostProfiles()
+      .then((list) => {
+        setHosts(list);
+        setTargetHostId((prev) => prev || list[0]?.id || "");
+      })
+      .catch(() => {});
+  }, [isManager]);
   const mySpaceIds = useMemo(() => new Set(mySpaces.map((space) => space.id)), [mySpaces]);
   const myBookings = useMemo(
     () =>
@@ -219,14 +239,14 @@ export default function HostPage() {
         .filter(
           (booking) =>
             booking.source === "guest" &&
-            (booking.hostId === user?.id || mySpaceIds.has(booking.spaceId))
+            (isManager || booking.hostId === user?.id || mySpaceIds.has(booking.spaceId))
         )
         .sort((a, b) => {
           if (a.status === "pending" && b.status !== "pending") return -1;
           if (a.status !== "pending" && b.status === "pending") return 1;
           return b.createdAt.localeCompare(a.createdAt);
         }),
-    [bookings, user?.id, mySpaceIds]
+    [bookings, user?.id, mySpaceIds, isManager]
   );
 
   const myBlocks = useMemo(
@@ -317,6 +337,7 @@ export default function HostPage() {
 
   function openCreate() {
     setEditing(null);
+    if (isManager) setTargetHostId((prev) => prev || hosts[0]?.id || "");
     setForm(EMPTY_FORM);
     setFormError("");
     setPhotoError("");
@@ -423,9 +444,15 @@ export default function HostPage() {
     const bankName = form.bankName.trim();
     const accountNumber = form.accountNumber.trim();
     const accountHolder = form.accountHolder.trim();
-    const filled = [bankName, accountNumber, accountHolder].filter(Boolean).length;
-    if (filled > 0 && filled < 3) {
-      return setFormError("입금 계좌는 은행·계좌번호·예금주를 모두 입력해 주세요.");
+    if (!isManager) {
+      const filled = [bankName, accountNumber, accountHolder].filter(Boolean).length;
+      if (filled > 0 && filled < 3) {
+        return setFormError("입금 계좌는 은행·계좌번호·예금주를 모두 입력해 주세요.");
+      }
+    }
+    const targetHost = isManager ? hosts.find((host) => host.id === targetHostId) : undefined;
+    if (isManager && !editing && !targetHost) {
+      return setFormError("공간을 등록 대행할 사장님을 선택해 주세요.");
     }
     if (form.timeDeal && discount <= 0) {
       return setFormError("타임특가를 켜려면 할인율을 1% 이상 입력해 주세요. (0%는 노출되지 않아요)");
@@ -449,9 +476,8 @@ export default function HostPage() {
       timeDeal: form.timeDeal,
       hidden: form.hidden,
       imageUrls: form.photos,
-      bankName,
-      accountNumber,
-      accountHolder,
+      // 총괄매니저는 입금 계좌를 바꿀 수 없다 — 계좌 필드는 아예 보내지 않는다.
+      ...(isManager ? {} : { bankName, accountNumber, accountHolder }),
       detailAddress: form.detailAddress.trim(),
       entryGuide: form.entryGuide.trim(),
       parkingGuide: form.parkingGuide.trim(),
@@ -465,8 +491,12 @@ export default function HostPage() {
         if (removed.length > 0) void deleteSpacePhotos(removed);
         setToast("공간 정보를 수정했어요.");
       } else {
-        await createSpace(payload);
-        setToast("공간을 등록했어요! 관리자 확인 후 손님에게 공개돼요.");
+        await createSpace(payload, targetHost);
+        setToast(
+          isManager
+            ? "공간 등록을 대행했어요! 대표님 확인(승인) 후 손님에게 공개돼요."
+            : "공간을 등록했어요! 관리자 확인 후 손님에게 공개돼요."
+        );
       }
       setModalOpen(false);
     } catch (err) {
@@ -533,7 +563,7 @@ export default function HostPage() {
     );
   }
 
-  if (!user || user.role !== "host") {
+  if (!user || (user.role !== "host" && !isManager)) {
     return (
       <div className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-md text-center">
@@ -621,24 +651,31 @@ export default function HostPage() {
     <div className="container-page py-6 pb-24 sm:py-10 sm:pb-10">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[12px] font-bold text-brand-dark">HOST CENTER</p>
+          <p className="text-[12px] font-bold text-brand-dark">{isManager ? "MANAGER · HOST CENTER" : "HOST CENTER"}</p>
           <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-            {user.name} 님의 사장님 센터
+            {isManager ? "사장님 센터 대행 관리" : `${user.name} 님의 사장님 센터`}
           </h1>
           <p className="mt-1 text-xs text-ink-mute">
-            내 공간 {mySpaces.length}개 · 접수된 예약 {stats.pending}건
+            {isManager ? "전체 공간" : "내 공간"} {mySpaces.length}개 · 접수된 예약 {stats.pending}건
+            {isManager && " · 총괄매니저 권한으로 운영 중"}
           </p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={openCreate} className="btn-primary btn-sm px-3.5 py-2.5">
             <PlusIcon size={15} />
-            공간 등록
+            {isManager ? "공간 등록 대행" : "공간 등록"}
           </button>
           <Link href="/" className="btn-ghost btn-sm px-3.5 py-2.5">
             게스트 화면
           </Link>
         </div>
       </div>
+
+      {isManager && (
+        <div className="mt-3 rounded-xl border border-brand/20 bg-brand-light/70 px-3.5 py-2.5 text-[12px] font-semibold leading-relaxed text-brand-deep">
+          모든 사장님의 공간·예약·일정을 대행 관리 중이에요. 입금 계좌 변경·공간 승인·공간 삭제는 대표님만 할 수 있어요.
+        </div>
+      )}
 
       <div className="no-scrollbar mt-5 hidden gap-1 overflow-x-auto rounded-xl bg-ink-line/40 p-1 sm:flex">
         {TABS.map((item) => {
@@ -984,20 +1021,24 @@ export default function HostPage() {
       {tab === "spaces" && (
         <div className="mt-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-ink">내 공간 <span className="text-brand-dark">{mySpaces.length}</span></h2>
+            <h2 className="text-base font-extrabold text-ink">
+              {isManager ? "전체 공간" : "내 공간"} <span className="text-brand-dark">{mySpaces.length}</span>
+            </h2>
             <button type="button" onClick={openCreate} className="btn-primary btn-sm">
               <PlusIcon size={14} />
-              공간 등록
+              {isManager ? "공간 등록 대행" : "공간 등록"}
             </button>
           </div>
 
           {mySpaces.length === 0 ? (
             <div className="card mt-3 flex flex-col items-center gap-2 px-6 py-12 text-center">
               <BrandEmblem size={72} className="animate-floaty" />
-              <p className="text-sm font-bold text-ink">아직 등록한 공간이 없어요</p>
+              <p className="text-sm font-bold text-ink">
+                {isManager ? "아직 등록된 공간이 없어요" : "아직 등록한 공간이 없어요"}
+              </p>
               <p className="text-xs text-ink-mute">3분이면 공간을 등록하고 예약을 받을 수 있어요.</p>
               <button type="button" onClick={openCreate} className="btn-primary btn-sm mt-2">
-                첫 공간 등록하기
+                {isManager ? "첫 공간 등록 대행하기" : "첫 공간 등록하기"}
               </button>
             </div>
           ) : (
@@ -1089,6 +1130,10 @@ export default function HostPage() {
                           입금 계좌 · {spaceAccounts[space.id].bankName} {spaceAccounts[space.id].accountNumber}
                         </span>
                       </div>
+                    ) : isManager ? (
+                      <div className="mt-1.5 rounded-lg bg-amber-50 px-2.5 py-2 text-[12px] font-semibold leading-relaxed text-amber-700">
+                        입금 계좌 미등록 · 계좌 등록은 사장님 또는 대표님이 해요
+                      </div>
                     ) : (
                       <button
                         type="button"
@@ -1108,15 +1153,17 @@ export default function HostPage() {
                       <Link href={`/spaces/${space.id}`} className="btn-soft btn-sm flex-1">
                         미리보기
                       </Link>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDelete(space.id)}
-                        className="btn-sm rounded-lg border border-ink-line px-2.5 text-xs font-semibold text-ink-mute hover:border-red-200 hover:text-red-500"
-                      >
-                        삭제
-                      </button>
+                      {!isManager && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDelete(space.id)}
+                          className="btn-sm rounded-lg border border-ink-line px-2.5 text-xs font-semibold text-ink-mute hover:border-red-200 hover:text-red-500"
+                        >
+                          삭제
+                        </button>
+                      )}
                     </div>
-                    {confirmDelete === space.id && (
+                    {!isManager && confirmDelete === space.id && (
                       <div className="mt-2 rounded-lg bg-red-50 p-2.5">
                         <p className="text-[12px] font-semibold text-red-700">이 공간을 삭제할까요? 예약 내역도 함께 숨겨져요.</p>
                         <div className="mt-1.5 flex gap-1.5">
@@ -1592,7 +1639,9 @@ export default function HostPage() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="max-h-[92dvh] w-full max-w-lg animate-pop-in overflow-y-auto rounded-t-2xl bg-white p-5 shadow-float sm:rounded-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-ink">{editing ? "공간 수정" : "내 공간 등록"}</h2>
+              <h2 className="text-base font-extrabold text-ink">
+                {editing ? (isManager ? "공간 수정 (대행)" : "공간 수정") : isManager ? "공간 등록 대행" : "내 공간 등록"}
+              </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -1604,6 +1653,37 @@ export default function HostPage() {
             </div>
 
             <form onSubmit={submitForm} className="mt-4 space-y-3">
+              {isManager && (
+                <div className="rounded-xl border border-brand/25 bg-brand-light/60 p-3">
+                  <label className="label" htmlFor="space-host">
+                    공간 소유 사장님 *
+                  </label>
+                  {editing ? (
+                    <p className="input flex items-center bg-white/70 text-ink-soft">{editing.hostName}</p>
+                  ) : hosts.length === 0 ? (
+                    <p className="rounded-lg bg-white/70 px-3 py-2 text-[12px] font-semibold text-amber-700">
+                      사장님(role=host) 계정이 아직 없어요. 사장님이 먼저 회원가입해야 등록 대행을 할 수 있어요.
+                    </p>
+                  ) : (
+                    <select
+                      id="space-host"
+                      value={targetHostId}
+                      onChange={(event) => setTargetHostId(event.target.value)}
+                      className="input bg-white"
+                    >
+                      {hosts.map((host) => (
+                        <option key={host.id} value={host.id}>
+                          {host.name} · {host.email}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <p className="mt-1 text-[12px] text-ink-mute">
+                    선택한 사장님 명의로 공간이 등록돼요. 등록 후 대표님 승인 전까지는 손님에게 공개되지 않아요.
+                  </p>
+                </div>
+              )}
+
               <div>
                 <div className="flex items-center justify-between">
                   <span className="label mb-0">공간 사진</span>
@@ -1835,6 +1915,7 @@ export default function HostPage() {
                 </div>
               </div>
 
+              {!isManager && (
               <div className="rounded-xl border border-brand/20 bg-brand-light/60 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[12px] font-extrabold text-ink">입금 받을 계좌</p>
@@ -1894,6 +1975,7 @@ export default function HostPage() {
                   </p>
                 )}
               </div>
+              )}
 
               <div>
                 <label className="label" htmlFor="space-amenities">제공 시설 (쉼표로 구분)</label>
